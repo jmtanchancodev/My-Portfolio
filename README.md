@@ -1,74 +1,57 @@
 # My Portfolio
 
-Welcome to my personal portfolio website
-This project showcases my skills, projects, and background as a **Frontend Developer** with experience in **web development, UI design, and quality assurance**.
+Personal portfolio of **Jan Matthew A. Tanchanco**, BSIT graduate (Cum Laude) and web developer focused on PHP, MySQL, and JavaScript.
 
-🔗 **Live Website:**  
-https://jmtanchancodev.github.io/My-Portfolio/
+Live website: https://jmtanchancodev.github.io/My-Portfolio/
 
 ---
 
-##  About the Project
+## About the Project
 
-This portfolio is a fully responsive, single-page website built to present:
-- My professional background and education
-- Technical skills and proficiency levels
-- Personal projects with detailed previews
-- Contact information and external profiles
+A responsive, single-page portfolio that presents:
+- Background and education (Batangas State University, BSIT, Cum Laude, Network Technology)
+- Internship experience at Arktech Philippines Inc. (February to May 2026)
+- Projects with screenshots and short descriptions
+- Skills grouped by where I actually used them
+- Contact details and external profiles
 
-The design focuses on **clarity, responsiveness, and clean UI**, while maintaining performance and accessibility best practices.
+## Featured Projects
 
----
+**Arktech Philippines Inc. (internship)**
+- **IT Project Visualization System:** live developer task dashboard with a Gantt chart, AJAX auto-refresh, Chart.js analytics, and PNG/PDF/CSV export.
+- **Office Task Visualization System:** department-based task platform with access control at the session, backend, and page level, plus automatic task turnover for absent staff.
+- **Machine Maintenance Checksheet System:** QR-code inspection workflow for Checker, Verifier, and Admin roles, migrated from a React prototype to PHP and MySQL, with PDF and Word export.
 
-## 🛠️ Built With
+**School projects**
+- **IoT-Enabled Wearable Emergency Beacon (capstone):** Front-End Developer and QA Analyst.
+- **Lost and Found Mobile Application:** built with Flutter as a summer project.
 
-- **HTML5** – Semantic structure
-- **CSS3** – Custom styling and responsive layouts
-- **JavaScript (ES6)** – Interactivity and DOM manipulation
-- **ScrollReveal.js** – Smooth scroll-based animations
-- **Git & GitHub** – Version control and deployment
-- **GitHub Pages** – Live hosting
+## Built With
 
----
+- HTML5, CSS3, and JavaScript (ES6)
+- ScrollReveal.js for scroll animations
+- Git and GitHub, deployed with GitHub Pages
 
-## 🎯 Features
+## Features
 
-- Fully responsive design (desktop, tablet, mobile)
-- Animated sections using ScrollReveal
-- Interactive project gallery with modal previews
-- Clean navigation with active section highlighting
-- Optimized images using WebP format
-- Deployed and maintained via GitHub Pages
+- Responsive layout for desktop, tablet, and mobile
+- Light and dark theme toggle
+- Project carousels with image preview and description modals
+- Active section highlighting in the navigation
+- Respects reduced-motion settings
+- Images served in WebP format
 
----
+## Skills Overview
 
-## 🧠 Skills Highlighted
+- **Used in my internship projects:** HTML, CSS, JavaScript, jQuery, Bootstrap, PHP, MySQL, AJAX, Git
+- **Used in a mobile app:** Flutter
+- **Coursework:** Python, C++
+- **Capstone testing:** unit, end-to-end, and performance testing
 
-### Frontend Development
-- HTML
-- CSS
-- JavaScript
-- Flutter
-- Material UI
-
-### Backend & Tools
-- Node.js
-- Express.js
-- MySQL
-- Git & GitHub
-
-### Quality Assurance
-- Unit Testing
-- End-to-End (E2E) Testing
-- Performance Testing
-
----
-
-## 📂 Project Structure
+## Project Structure
 
 ```text
 My-Portfolio/
-│
 ├── index.html
 ├── style.css
 ├── mediaqueries.css
@@ -77,3 +60,4 @@ My-Portfolio/
 │   ├── images (.webp)
 │   └── icons
 └── README.md
+```

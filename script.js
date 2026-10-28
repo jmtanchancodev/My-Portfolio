@@ -93,6 +93,18 @@ function toggleMenu() {
   }, 260);
 }
 
+// Keyboard support for the hamburger button (Enter / Space)
+document.addEventListener("DOMContentLoaded", () => {
+  const hb = document.querySelector(".hamburger-icon");
+  if (!hb) return;
+  hb.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleMenu();
+    }
+  });
+});
+
 // VIEW FULL IMAGE (modal overlay) — with left/right navigation
 function viewFullImage(button) {
   const projectImg = button
@@ -187,6 +199,7 @@ function viewFullImage(button) {
     overlay.style.animation = "overlayFadeOut 220ms ease forwards";
     fullImageContainer.style.animation = "imageHide 200ms cubic-bezier(0.4, 0, 1, 1) forwards";
 
+    document.removeEventListener("keydown", keyHandler);
     setTimeout(() => {
       document.body.style.overflow = "";
       overlay.remove();
@@ -199,7 +212,7 @@ function viewFullImage(button) {
   });
 
   const keyHandler = (e) => {
-    if (e.key === "Escape") { close(); document.removeEventListener("keydown", keyHandler); }
+    if (e.key === "Escape") close();
     if (e.key === "ArrowLeft"  && allImgs.length > 1) document.querySelector(".modal-nav-left")?.click();
     if (e.key === "ArrowRight" && allImgs.length > 1) document.querySelector(".modal-nav-right")?.click();
   };
@@ -521,7 +534,36 @@ document.addEventListener("DOMContentLoaded", () => {
       if (btnRight) btnRight.style.display = show ? "flex" : "none";
     }
 
-    function goTo(index) {
+    // View / Description buttons stay visually in place while the images slide.
+    // Each button box is shifted by the opposite amount of the track, with the
+    // same duration and easing, so on screen it does not move. When the slide
+    // settles, the shift is cleared and every button is bound to its new card.
+    const btnBoxes = Array.from(track.querySelectorAll(".btn-container"));
+    const BTN_EASE = "transform 600ms cubic-bezier(0.4, 0, 0.2, 1)";
+    let settledOffset = 0;
+    let settleTimer = null;
+
+    function snapButtons(offset) {
+      clearTimeout(settleTimer);
+      settledOffset = offset;
+      carousel.classList.remove("is-sliding");
+      btnBoxes.forEach((b) => { b.style.transition = "none"; b.style.transform = ""; });
+      void track.offsetWidth;                       // flush, then restore CSS transition
+      btnBoxes.forEach((b) => { b.style.transition = ""; });
+    }
+
+    function holdButtons(offset) {
+      clearTimeout(settleTimer);
+      carousel.classList.add("is-sliding");         // blocks clicks mid-slide
+      const shift = offset - settledOffset;
+      btnBoxes.forEach((b) => {
+        b.style.transition = BTN_EASE;
+        b.style.transform = "translateX(" + shift + "px)";
+      });
+      settleTimer = setTimeout(() => snapButtons(offset), 650);
+    }
+
+    function goTo(index, instant) {
       const vis     = visibleCount();
       const maxStep = Math.max(0, total - vis);
 
@@ -530,6 +572,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const sw     = applySlideWidths();
       const offset = current * (sw + GAP_PX);
+      if (instant) snapButtons(offset); else holdButtons(offset);
       track.style.transform = "translateX(-" + offset + "px)";
 
       // Update active dot — re-query live since buildDots may have rebuilt them
@@ -548,8 +591,14 @@ document.addEventListener("DOMContentLoaded", () => {
       goTo(current <= 0 ? maxStep : current - 1);
     }
 
-    function startTimer() { timer = setInterval(next, slideInterval); }
-    function stopTimer()  { clearInterval(timer); }
+    const reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function startTimer() {
+      clearInterval(timer);           // never stack intervals
+      if (reduceMotion) return;       // respect reduced-motion preference
+      timer = setInterval(next, slideInterval);
+    }
+    function stopTimer()  { clearInterval(timer); timer = null; }
     function resetTimer() { stopTimer(); startTimer(); }
 
     // Arrow clicks
@@ -570,11 +619,11 @@ document.addEventListener("DOMContentLoaded", () => {
     applySlideWidths();
     buildDots();
     slides.forEach(s => { s.style.visibility = "visible"; });
-    goTo(0);
+    goTo(0, true);
     startTimer();
 
     // Recalculate after all assets load (fonts/images can shift layout)
-    window.addEventListener("load", () => goTo(current));
+    window.addEventListener("load", () => goTo(current, true));
 
     // Recalculate on window resize (debounced) — rebuild dots too
     let resizeTimer;
@@ -582,7 +631,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
         buildDots();
-        goTo(current);
+        goTo(current, true);
       }, 120);
     });
   });

@@ -105,9 +105,13 @@
   }
 
   .skill-oval {
-    width: 125px;
+    width: 140px;
     height: calc(160px + (var(--percent) * 0.7px));
-    border-radius: 62.5px;
+    border-radius: 70px;
+  }
+
+  .skill-name {
+    font-size: 1.15rem;
   }
 
   .skills-row {
@@ -304,9 +308,9 @@
   }
 
   .skill-oval {
-    width: 100px;
+    width: 108px;
     height: calc(130px + (var(--percent) * 0.5px));
-    border-radius: 50px;
+    border-radius: 54px;
   }
 
   .skill-icon {
@@ -314,7 +318,7 @@
   }
 
   .skill-name {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
 
   .skill-level {
@@ -628,9 +632,9 @@
 @media screen and (min-width: 376px) and (max-width: 430px) {
 
   .skill-oval {
-    width: 95px;
+    width: 104px;
     height: calc(125px + (var(--percent) * 0.45px));
-    border-radius: 47px;
+    border-radius: 52px;
   }
 
   .skill-icon {
@@ -638,7 +642,7 @@
   }
 
   .skill-name {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
   }
 
   .skill-level {
