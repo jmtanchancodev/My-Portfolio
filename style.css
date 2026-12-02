@@ -2828,3 +2828,46 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   border-color: transparent;
   box-shadow: 0 14px 36px rgba(37, 99, 235, 0.30);
 }
+
+/* ══════════════════════════════════════════════
+   DARK MODE ONLY: About Me containers
+   Base #0F162E, soft blue border, hover #2E3340 with lift
+══════════════════════════════════════════════ */
+
+[data-theme="dark"] #about .details-container,
+[data-theme="dark"] #about .timeline-v2-card {
+  background-color: #0F162E;
+  border: 1px solid rgba(59, 130, 246, 0.18);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    translate 300ms ease !important;
+}
+
+[data-theme="dark"] #about .details-container:hover,
+[data-theme="dark"] #about .timeline-v2-card:hover {
+  background-color: #2E3340;
+  border-color: rgba(59, 130, 246, 0.40);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.50);
+  translate: 0 -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="dark"] #about .details-container:hover,
+  [data-theme="dark"] #about .timeline-v2-card:hover {
+    translate: none;
+  }
+}
+
+
+/* ══════════════════════════════════════════════
+   DARK MODE ONLY: thin light line under the nav
+   (box-shadow so the nav height does not change)
+══════════════════════════════════════════════ */
+
+[data-theme="dark"] #desktop-nav,
+[data-theme="dark"] #hamburger-nav {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+}
