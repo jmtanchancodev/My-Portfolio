@@ -712,3 +712,76 @@
     font-size: 0.75rem;
   }
 }
+
+/* ══════════════════════════════════════════════
+   SKILLS & TOOLS GRID: RESPONSIVE COLUMNS
+   (17 items; edge lines are drawn by the frame, so the last
+   column and last row of each layout drop their cell lines)
+══════════════════════════════════════════════ */
+@media screen and (max-width: 1200px) {
+  .skills-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .skill-cell:nth-child(6n) { border-right-color: var(--card-border); }
+  .skill-cell:nth-last-child(-n + 5) { border-bottom-color: var(--card-border); }
+  .skill-cell:nth-child(4n) { border-right-color: transparent; }
+  .skill-cell:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+
+  [data-theme="dark"] .skill-cell:nth-child(6n),
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 5) {
+    border-color: rgba(59, 130, 246, 0.18);
+  }
+  [data-theme="dark"] .skill-cell:nth-child(4n) { border-right-color: transparent; }
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+}
+
+@media screen and (max-width: 768px) {
+  .skills-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .skill-cell:nth-child(4n) { border-right-color: var(--card-border); }
+  .skill-cell:nth-last-child(-n + 1) { border-bottom-color: var(--card-border); }
+  .skill-cell:nth-child(3n) { border-right-color: transparent; }
+  .skill-cell:nth-last-child(-n + 2) { border-bottom-color: transparent; }
+
+  [data-theme="dark"] .skill-cell:nth-child(4n),
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 1) {
+    border-color: rgba(59, 130, 246, 0.18);
+  }
+  [data-theme="dark"] .skill-cell:nth-child(3n) { border-right-color: transparent; }
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 2) { border-bottom-color: transparent; }
+}
+
+@media screen and (max-width: 600px) {
+  #skills {
+    padding-top: 5rem;
+    padding-bottom: 8rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .skill-cell-name {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+
+  .skill-cell:nth-child(3n) { border-right-color: var(--card-border); }
+  .skill-cell:nth-last-child(-n + 2) { border-bottom-color: var(--card-border); }
+  .skill-cell:nth-child(2n) { border-right-color: transparent; }
+  .skill-cell:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+
+  [data-theme="dark"] .skill-cell:nth-child(3n),
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 2) {
+    border-color: rgba(59, 130, 246, 0.18);
+  }
+  [data-theme="dark"] .skill-cell:nth-child(2n) { border-right-color: transparent; }
+  [data-theme="dark"] .skill-cell:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+}

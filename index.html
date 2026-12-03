@@ -17,6 +17,9 @@
       // Default is light, no else needed
     })();
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="mediaqueries.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
@@ -301,131 +304,77 @@
   <!-- Skills Section -->
   <section id="skills" class="section-layout">
     <p class="section__text__p1">Explore My</p>
-    <h1 class="title">Skills</h1>
+    <h1 class="title">Skills &amp; Tools</h1>
 
-    <div class="skills-wrapper">
-      <h2 class="experience-sub-title">Frontend Development</h2>
-      <div class="skills-row">
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/HTML5.webp" alt="HTML" class="skill-icon" />
-            <h3 class="skill-name">HTML</h3>
-          </div>
+    <div class="skills-grid-wrap">
+      <div class="skills-grid">
+        <div class="skill-cell">
+          <img src="./assets/HTML5.webp" alt="HTML" class="skill-cell-icon" />
+          <span class="skill-cell-name">HTML</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/CSS3.webp" alt="CSS" class="skill-icon" />
-            <h3 class="skill-name">CSS</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/CSS3.webp" alt="CSS" class="skill-cell-icon" />
+          <span class="skill-cell-name">CSS</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/JS.webp" alt="JavaScript" class="skill-icon" />
-            <h3 class="skill-name">JavaScript</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/JS.webp" alt="JavaScript" class="skill-cell-icon" />
+          <span class="skill-cell-name">JavaScript</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/JQ.svg" alt="jQuery" class="skill-icon" />
-            <h3 class="skill-name">jQuery</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/JQ.svg" alt="jQuery" class="skill-cell-icon" />
+          <span class="skill-cell-name">jQuery</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/BS.svg" alt="Bootstrap" class="skill-icon" />
-            <h3 class="skill-name">Bootstrap</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/BS.svg" alt="Bootstrap" class="skill-cell-icon" />
+          <span class="skill-cell-name">Bootstrap</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/FLUTTER.webp" alt="Flutter" class="skill-icon" />
-            <h3 class="skill-name">Flutter</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/FLUTTER.webp" alt="Flutter" class="skill-cell-icon" />
+          <span class="skill-cell-name">Flutter</span>
         </div>
-      </div>
-
-      <h2 class="experience-sub-title" style="margin-top: 4rem;">Backend Development</h2>
-      <div class="skills-row">
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/PHP.svg" alt="PHP" class="skill-icon" />
-            <h3 class="skill-name">PHP</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/PHP.svg" alt="PHP" class="skill-cell-icon" />
+          <span class="skill-cell-name">PHP</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/SQL.webp" alt="MySQL" class="skill-icon" />
-            <h3 class="skill-name">MySQL</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/SQL.webp" alt="MySQL" class="skill-cell-icon" />
+          <span class="skill-cell-name">MySQL</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/PYTHON.webp" alt="Python" class="skill-icon" />
-            <h3 class="skill-name">Python</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/PYTHON.webp" alt="Python" class="skill-cell-icon" />
+          <span class="skill-cell-name">Python</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/CPP.webp" alt="C++" class="skill-icon" />
-            <h3 class="skill-name">C++</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/CPP.webp" alt="C++" class="skill-cell-icon" />
+          <span class="skill-cell-name">C++</span>
         </div>
-      </div>
-    </div>
-
-    <h2 class="experience-sub-title" style="margin-top: 4rem;">Quality Assurance</h2>
-    <div class="skills-row">
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/UNIT.webp" alt="Unit Testing" class="skill-icon" />
-            <h3 class="skill-name">Unit<br /> Testing</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/UNIT.webp" alt="Unit Testing" class="skill-cell-icon" />
+          <span class="skill-cell-name">Unit Testing</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/E2E.webp" alt="E2E Testing" class="skill-icon" />
-            <h3 class="skill-name">E2E<br /> Testing</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/E2E.webp" alt="E2E Testing" class="skill-cell-icon" />
+          <span class="skill-cell-name">E2E Testing</span>
         </div>
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/PERFORMANCE.webp" alt="Performance Testing" class="skill-icon" />
-            <h3 class="skill-name">Performance<br /> Testing</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/PERFORMANCE.webp" alt="Performance Testing" class="skill-cell-icon" />
+          <span class="skill-cell-name">Performance Testing</span>
         </div>
-    </div>
-
-    <p class="section__text__p1" style="margin-top: 6rem;">Learn About My</p>
-    <h1 class="title">Tools</h1>
-
-    <div class="skills-wrapper">
-      <div class="skills-row">
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/CLAUDE.webp" alt="Claude AI" class="skill-icon claude-icon" />
-            <h3 class="skill-name">Claude</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/CLAUDE.webp" alt="Claude AI" class="skill-cell-icon" />
+          <span class="skill-cell-name">Claude</span>
         </div>
-
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/GOOGLE.webp" alt="Google Workspace" class="skill-icon" />
-            <h3 class="skill-name">Google<br />Workspace</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/GOOGLE.webp" alt="Google Workspace" class="skill-cell-icon" />
+          <span class="skill-cell-name">Google Workspace</span>
         </div>
-
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/VSCODE.webp" alt="VS Code" class="skill-icon" />
-            <h3 class="skill-name">Visual Studio<br /> Code</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/VSCODE.webp" alt="VS Code" class="skill-cell-icon" />
+          <span class="skill-cell-name">Visual Studio Code</span>
         </div>
-
-        <div class="skill-card" style="--percent: 60;">
-          <div class="skill-oval">
-            <img src="./assets/github.webp" alt="GitHub" class="skill-icon" />
-            <h3 class="skill-name">GitHub</h3>
-          </div>
+        <div class="skill-cell">
+          <img src="./assets/github.webp" alt="GitHub" class="skill-cell-icon" />
+          <span class="skill-cell-name">GitHub</span>
         </div>
       </div>
     </div>

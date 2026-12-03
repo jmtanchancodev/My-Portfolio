@@ -266,10 +266,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sr.reveal(".section__text__p1, .title", { interval: 100 });
 
-    sr.reveal(".skill-card", {
-      interval: 80,
+    // Reveal the whole skills grid as one block so ScrollReveal's inline
+    // styles never touch the individual cells' hover transitions
+    sr.reveal(".skills-grid-wrap", {
       distance: "40px",
-      scale: 0.92,
       easing: "cubic-bezier(0.4, 0, 0.2, 1)",
       viewFactor: 0.1,
     });
