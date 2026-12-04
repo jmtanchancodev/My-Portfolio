@@ -465,10 +465,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ══════════════════════════════════════════════
 // CAROUSEL — auto-play + arrows + dots
-// Layout: carousel-nav = [arrow][viewport][arrow]
-// Slide widths are derived from the viewport's
-// actual rendered offsetWidth, so 100% always
-// refers to the correct clipping container.
 // ══════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
   const SLIDE_INTERVAL = 3500;
@@ -639,12 +635,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ══════════════════════════════════════════════
 // SECTION BACKGROUND — interactive particle network
-// Used by the Home (#profile) and Contact (#contact) sections.
-// Dots drift slowly and link to nearby dots. Moving the mouse over
-// the section links nearby dots to the cursor, nudges them away, and
-// moves a soft glow. Paused when the section is off-screen or the tab
-// is hidden; static when the visitor prefers reduced motion.
-// `density` scales the dot count (1 = default).
 // ══════════════════════════════════════════════
 function initNetworkBackground(hero, canvas, density = 1) {
   if (!hero || !canvas) return;

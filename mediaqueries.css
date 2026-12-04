@@ -715,8 +715,6 @@
 
 /* ══════════════════════════════════════════════
    SKILLS & TOOLS GRID: RESPONSIVE COLUMNS
-   (17 items; edge lines are drawn by the frame, so the last
-   column and last row of each layout drop their cell lines)
 ══════════════════════════════════════════════ */
 @media screen and (max-width: 1200px) {
   .skills-grid {

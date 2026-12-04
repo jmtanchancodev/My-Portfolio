@@ -2308,10 +2308,6 @@ section#projects {
   100% { transform: rotate(0deg)   scale(1);    opacity: 1; }
 }
 
-/* ══════════════════════════════════════════════
-   DARK MODE OVERRIDES — elements that need
-   explicit dark styling beyond variable swaps
-══════════════════════════════════════════════ */
 
 /* Section text labels */
 [data-theme="dark"] .section__text__p1 {
@@ -2696,10 +2692,6 @@ section#projects {
   box-shadow: 0 0 20px rgba(255, 255, 255, 0.15), 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* ══════════════════════════════════════════════
-   PORTFOLIO UPDATE: project meta, skill labels,
-   contact note, social links
-══════════════════════════════════════════════ */
 
 /* Skill label that replaced the percentage */
 .skill-level {
@@ -2860,8 +2852,6 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
 /* ══════════════════════════════════════════════
    SKILLS & TOOLS: single bordered grid
-   Gray icons, full color on hover.
-   Dark mode: #0F162E cells, #2E3340 on hover.
 ══════════════════════════════════════════════ */
 
 /* Wider section: near edge to edge, with roomy top and bottom spacing */
@@ -3047,9 +3037,6 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
 /* ══════════════════════════════════════════════
    HERO BACKGROUND: interactive particle network
-   Layers (bottom to top): drifting blobs, faint grid,
-   canvas network (script.js), cursor glow.
-   All layers ignore the pointer so buttons stay clickable.
 ══════════════════════════════════════════════ */
 
 #profile > .hero-fx,
@@ -3151,4 +3138,30 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   .hero-glow {
     display: none;
   }
+}
+
+
+/* ══════════════════════════════════════════════
+   NAV: frosted glass (92% solid in light mode + 12px blur)
+══════════════════════════════════════════════ */
+
+:root {
+  --nav-bg-glass: rgba(10, 41, 128, 0.92);
+}
+
+[data-theme="dark"] {
+  --nav-bg-glass: rgba(17, 24, 39, 0.80);
+}
+
+#desktop-nav,
+#hamburger-nav {
+  background-color: var(--nav-bg-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Browsers without backdrop-filter get a nearly solid bar for readability */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --nav-bg-glass: rgba(30, 58, 138, 0.97); }
+  [data-theme="dark"] { --nav-bg-glass: rgba(17, 24, 39, 0.95); }
 }
