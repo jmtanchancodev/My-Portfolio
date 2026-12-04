@@ -636,3 +636,246 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
+// ══════════════════════════════════════════════
+// SECTION BACKGROUND — interactive particle network
+// Used by the Home (#profile) and Contact (#contact) sections.
+// Dots drift slowly and link to nearby dots. Moving the mouse over
+// the section links nearby dots to the cursor, nudges them away, and
+// moves a soft glow. Paused when the section is off-screen or the tab
+// is hidden; static when the visitor prefers reduced motion.
+// `density` scales the dot count (1 = default).
+// ══════════════════════════════════════════════
+function initNetworkBackground(hero, canvas, density = 1) {
+  if (!hero || !canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const NODE_RGB = "147, 197, 253";
+  const LINE_RGB = "96, 165, 250";
+
+  let w = 0, h = 0;
+  let linkDist = 130;
+  let mouseDist = 170;
+  const nodes = [];
+  const mouse = { x: 0, y: 0, active: false };
+
+  let running = false;
+  let inView = true;
+  let rafId = 0;
+  let last = 0;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  function makeNode() {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = rand(0.12, 0.35);   // px per frame at 60fps
+    return {
+      x: rand(0, w),
+      y: rand(0, h),
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: rand(1, 2),
+    };
+  }
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    w = Math.max(1, Math.round(rect.width));
+    h = Math.max(1, Math.round(rect.height));
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);   // cap for cost
+    canvas.width  = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const small = w < 768;
+    linkDist  = small ? 100 : 130;
+    mouseDist = small ? 130 : 170;
+
+    // Fewer dots on phones and tablets
+    const target = Math.round(
+      Math.min(small ? 45 : 90, Math.max(28, (w * h) / (small ? 22000 : 16000))) * density
+    );
+    while (nodes.length > target) nodes.pop();
+    while (nodes.length < target) nodes.push(makeNode());
+
+    // Keep existing dots inside the new bounds
+    nodes.forEach((n) => {
+      if (n.x > w) n.x = rand(0, w);
+      if (n.y > h) n.y = rand(0, h);
+    });
+
+    if (reduceMotion) draw();
+  }
+
+  function step(dt) {
+    const push = 110;   // cursor push radius
+    for (const n of nodes) {
+      if (mouse.active) {
+        const dx = n.x - mouse.x;
+        const dy = n.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < push * push && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const f = (1 - d / push) * 0.6 * dt;
+          n.x += (dx / d) * f;
+          n.y += (dy / d) * f;
+        }
+      }
+
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+
+      if (n.x < -10) n.x = w + 10; else if (n.x > w + 10) n.x = -10;
+      if (n.y < -10) n.y = h + 10; else if (n.y > h + 10) n.y = -10;
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+
+    // Lines between nearby dots
+    const ld2 = linkDist * linkDist;
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x;
+        const dy = a.y - b.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < ld2) {
+          const alpha = (1 - Math.sqrt(d2) / linkDist) * 0.35;
+          ctx.strokeStyle = "rgba(" + LINE_RGB + "," + alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Lines from the cursor to nearby dots
+    if (mouse.active) {
+      const md2 = mouseDist * mouseDist;
+      for (const n of nodes) {
+        const dx = n.x - mouse.x;
+        const dy = n.y - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < md2) {
+          const alpha = (1 - Math.sqrt(d2) / mouseDist) * 0.55;
+          ctx.strokeStyle = "rgba(" + NODE_RGB + "," + alpha.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Dots, drawn as one batched path
+    ctx.fillStyle = "rgba(" + NODE_RGB + ", 0.85)";
+    ctx.beginPath();
+    for (const n of nodes) {
+      ctx.moveTo(n.x + n.r, n.y);
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(2.5, (now - last) / 16.667 || 1);
+    last = now;
+    step(dt);
+    draw();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (running || reduceMotion) return;
+    running = true;
+    last = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stop() {
+    running = false;
+    cancelAnimationFrame(rafId);
+  }
+
+  function update() {
+    if (inView && !document.hidden) start(); else stop();
+  }
+
+  // Cursor glow + mouse position (skipped for reduced motion)
+  if (!reduceMotion) {
+    let glowQueued = false;
+    const updateGlow = () => {
+      glowQueued = false;
+      hero.style.setProperty("--gx", mouse.x + "px");
+      hero.style.setProperty("--gy", mouse.y + "px");
+      hero.classList.add("is-hovering");
+    };
+
+    hero.addEventListener("pointermove", (e) => {
+      const rect = hero.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+      if (!glowQueued) {
+        glowQueued = true;
+        requestAnimationFrame(updateGlow);
+      }
+    }, { passive: true });
+
+    const leave = () => {
+      mouse.active = false;
+      hero.classList.remove("is-hovering");
+    };
+    hero.addEventListener("pointerleave", leave);
+    hero.addEventListener("pointercancel", leave);
+  }
+
+  // Pause when the hero is off-screen or the tab is hidden
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      inView = entries[0].isIntersecting;
+      update();
+    }).observe(hero);
+  }
+  document.addEventListener("visibilitychange", update);
+
+  // Keep the canvas sized to the hero
+  if ("ResizeObserver" in window) {
+    let resizeTimer;
+    new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 100);
+    }).observe(hero);
+  } else {
+    window.addEventListener("resize", resize);
+  }
+
+  resize();
+  draw();
+  update();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initNetworkBackground(
+    document.getElementById("profile"),
+    document.getElementById("hero-canvas"),
+    1
+  );
+  initNetworkBackground(
+    document.getElementById("contact"),
+    document.getElementById("contact-canvas"),
+    0.7
+  );
+});

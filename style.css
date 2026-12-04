@@ -526,22 +526,14 @@ article {
   gap: 2rem;
   padding: 2.5rem 1.5rem 3.5rem;
 
-  background: url("./assets/Hero-Banner-Background.webp") center/cover no-repeat;
+  /* Dark navy base in both themes; the animated layers sit inside .hero-fx */
+  background-color: #0A1022;
   position: relative;
   overflow: hidden;
   z-index: 1;
 }
 
-/* Dark overlay for better text visibility */
-#profile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 0;
-}
-
-/* Keep all content above the overlay */
+/* Keep all content above the background layers */
 #profile > * {
   position: relative;
   z-index: 1;
@@ -1321,21 +1313,13 @@ article {
 
   text-align: center;
 
-  background: url("./assets/Contact-Background.webp") center/cover no-repeat;
+  /* Dark navy base in both themes; animated layers sit inside .hero-fx */
+  background-color: #0A1022;
   position: relative;
   overflow: hidden;
 }
 
-/* Overlay */
-#contact::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 0;
-}
-
-/* All content above overlay */
+/* All content above the background layers */
 #contact > * {
   position: relative;
   z-index: 1;
@@ -2523,7 +2507,7 @@ section#projects {
 
 /* Contact */
 [data-theme="dark"] #contact {
-  background-color: var(--bg-primary);
+  background-color: #0A1022;
 }
 
 [data-theme="dark"] .copyright {
@@ -3056,5 +3040,115 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
   .skill-cell:hover {
     transform: none;
+  }
+}
+
+
+
+/* ══════════════════════════════════════════════
+   HERO BACKGROUND: interactive particle network
+   Layers (bottom to top): drifting blobs, faint grid,
+   canvas network (script.js), cursor glow.
+   All layers ignore the pointer so buttons stay clickable.
+══════════════════════════════════════════════ */
+
+#profile > .hero-fx,
+#contact > .hero-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.hero-blob--a {
+  width: 90vh;
+  height: 90vh;
+  right: -8%;
+  top: -18%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.30), transparent 62%);
+  animation: hero-drift 20s ease-in-out infinite;
+}
+
+.hero-blob--b {
+  width: 80vh;
+  height: 80vh;
+  left: -15%;
+  bottom: -35%;
+  background: radial-gradient(circle, rgba(96, 165, 250, 0.14), transparent 60%);
+  animation: hero-drift 26s ease-in-out infinite reverse;
+}
+
+@keyframes hero-drift {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(40px, -30px); }
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  background-image:
+    linear-gradient(rgba(147, 197, 253, 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(147, 197, 253, 0.5) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 72%);
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--gx, 50%) var(--gy, 40%),
+    rgba(96, 165, 250, 0.16),
+    transparent 70%
+  );
+  transition: opacity 400ms ease;
+}
+
+#profile.is-hovering .hero-glow,
+#contact.is-hovering .hero-glow {
+  opacity: 1;
+}
+
+/* Contact: same layers with the big glows swapped to opposite corners */
+.hero-fx--mirror .hero-blob--a {
+  right: auto;
+  left: -8%;
+  top: auto;
+  bottom: -18%;
+}
+
+.hero-fx--mirror .hero-blob--b {
+  left: auto;
+  right: -15%;
+  bottom: auto;
+  top: -35%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-blob--a,
+  .hero-blob--b {
+    animation: none;
+  }
+
+  .hero-glow {
+    display: none;
   }
 }
