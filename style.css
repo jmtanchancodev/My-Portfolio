@@ -1,4 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap");
+/* Poppins is loaded via <link rel="stylesheet"> in index.html's <head>
+   (next to JetBrains Mono) instead of @import, so it fetches in parallel
+   rather than blocking on this stylesheet first. */
 
 /* ══════════════════════════════════════════════
    CSS VARIABLES — LIGHT MODE (default)
@@ -69,7 +71,11 @@
 
   /* Text */
   --text-primary:  #9ca3af;
-  --text-heading:  #e2e8f0;
+  /* A distinct blue instead of near-white — in light mode headings are
+     navy against gray body text (a hue difference, not just a lightness
+     difference), so dark mode needs its own hue-based contrast rather
+     than just "a lighter gray", or every heading reads as plain white. */
+  --text-heading:  #60a5fa;
   --text-muted:    #6b7280;
   --text-sub:      #d1d5db;
 
@@ -133,10 +139,8 @@
   box-sizing: border-box;
 }
 
-/* Prevent scrollbar flash during initial load */
-html.is-loading,
-body.is-loading {
-  overflow: hidden;
+html {
+  background-color: var(--bg-primary);
 }
 
 body {
@@ -146,8 +150,10 @@ body {
   color: var(--text-primary);
 }
 
+/* Kept "auto" (instant) globally; smooth scroll for nav clicks is handled
+   explicitly in script.js via scrollIntoView() instead. */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 p {
@@ -565,6 +571,7 @@ article {
 
 #profile .title {
   color: #ffffff;
+  font-size: 2.25rem;
 }
 
 .section__text__p2 {
@@ -629,12 +636,16 @@ article {
   touch-action: manipulation;
 }
 
-/* Hover: LinkedIn Blue (#0A66C2) */
+/* Hover: LinkedIn Blue (#0A66C2). These filter values were solved
+   numerically (simulating the actual filter pipeline against the
+   target color) to land on an exact match — the previous hand-picked
+   values were close but landed slightly toward green/cyan instead of
+   true blue. */
 #profile #socials-container .icon:hover {
   transform: translateY(-3px);
   filter: brightness(0) saturate(100%)
-    invert(30%) sepia(93%) saturate(1864%)
-    hue-rotate(199deg) brightness(94%) contrast(101%);
+    invert(15%) sepia(37%) saturate(2830%)
+    hue-rotate(190deg) brightness(195%) contrast(101%);
 }
 
 /* Center and space social icons */
@@ -687,8 +698,74 @@ article {
   display: flex;
   flex-direction: row;
   gap: 4rem;
-  align-items: flex-start;
+  /* Stretch so the photo column takes the same height as the text column,
+     which lets the CTA below the photo center in the leftover space. */
+  align-items: stretch;
   width: 100%;
+}
+
+/* Photo + CTA column */
+.about-photo-column {
+  display: flex;
+  flex-direction: column;
+  /* Stretch so the CTA below always matches the photo's current width,
+     even as the photo itself shrinks at narrower breakpoints. */
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+/* Equal-height spacers above and below the button center it in
+   whatever leftover space sits below the photo. A min-height keeps a
+   little breathing room above the button even on a shorter text
+   column, instead of letting it collapse to zero. */
+.about-photo-spacer {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+}
+
+.about-photo-cta {
+  flex: 0 0 auto;
+}
+
+.about-photo-cta .btn {
+  width: auto;
+  padding: 1.15rem 2.25rem;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  /* Matches the pill radius used by every other button on the page
+     (Download CV, Contact Info, project View/Details). */
+  border-radius: 2rem;
+  background-color: var(--nav-bg);
+  color: #ffffff;
+  border: 2px solid var(--nav-bg);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.18);
+}
+
+.about-photo-cta .btn:hover,
+.about-photo-cta .btn:focus-visible {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.3);
+}
+
+[data-theme="dark"] .about-photo-cta .btn {
+  background-color: transparent;
+  color: #e2e8f0;
+  border: 2px solid #3b82f6;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+[data-theme="dark"] .about-photo-cta .btn:hover,
+[data-theme="dark"] .about-photo-cta .btn:focus-visible {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 0 22px rgba(59, 130, 246, 0.45), 0 8px 20px rgba(0, 0, 0, 0.3);
 }
 
 /* Profile image */
@@ -1219,6 +1296,198 @@ article {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
+/* ══════════════════════════════════════════════
+   PROJECT CARDS (single image, 2-per-row grid)
+══════════════════════════════════════════════ */
+
+.projects-grid {
+  width: 100%;
+  max-width: 1300px;
+  margin: 3.5rem auto 5rem;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  box-shadow: 0 10px 30px var(--card-shadow);
+  /* Scroll-reveal uses opacity/translate (not `transform`, which the hover
+     lift above already owns) so the two never fight — same pattern as
+     .skill-cell / .principle-card. --i (set in script.js, DOM order) staggers
+     each card's delay. */
+  opacity: 0;
+  translate: 0 36px;
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease,
+    opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms),
+    translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms);
+}
+
+.projects-grid.in-view .project-card {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Dark mode: match the Skills/Principles grid card surface, not the generic
+   --card-bg used elsewhere, so Projects reads consistently with Skills. */
+[data-theme="dark"] .project-card {
+  background: #0F162E;
+  border-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="dark"] .project-card-carousel {
+  background: #0F162E;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px var(--card-shadow-hover);
+}
+
+.project-card-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  position: relative;
+}
+
+.project-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+
+.project-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.75rem 2rem 2rem;
+  flex: 1;
+}
+
+.project-card-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 0.75rem;
+}
+
+.project-card-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.project-card-btn {
+  margin-top: auto;
+  width: auto;
+  padding: 0.9rem 1.75rem;
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
+}
+
+.project-card-btn:disabled,
+.project-card-btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none !important;
+}
+
+/* ── IoT Beacon mini-carousel (screenshot slideshow in place of a single image) ── */
+/* Card stays the same 16:10 size as every other project card. The screenshots
+   themselves are tall phone-app captures though, so object-fit:contain (set
+   below) keeps each one whole and centered — smaller inside the wide frame,
+   letterboxed on a neutral backdrop — instead of being cropped to fill it. */
+.project-card-carousel {
+  position: relative;
+  background: var(--bg-secondary);
+}
+
+.mini-carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mini-carousel-track .project-card-img {
+  flex-shrink: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mini-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.45);
+  color: #ffffff;
+  font-size: 1.3rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+  z-index: 2;
+}
+
+.mini-carousel-arrow:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.mini-carousel-prev { left: 0.75rem; }
+.mini-carousel-next { right: 0.75rem; }
+
+.mini-carousel-dots {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  z-index: 2;
+}
+
+.mini-carousel-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  transition: background-color 200ms ease;
+}
+
+.mini-carousel-dot.active {
+  background: #ffffff;
+}
+
+@media screen and (max-width: 600px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
 /*
    Modal Styles
 */
@@ -1478,6 +1747,56 @@ article {
   outline: none;
 }
 
+/* Email pill now wraps two actions: the mailto: link (icon + address) and a
+   copy-to-clipboard fallback button, since mailto: silently does nothing on
+   a visitor's browser/OS with no default mail app configured. */
+.email-mailto-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.copy-email-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Fixed hit area — doesn't rely on the icon font/glyph for its box size,
+     so it stays a real, clickable target even if the icon font is slow or
+     fails to load. */
+  width: 1.6rem;
+  height: 1.6rem;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: 0.5rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 200ms ease, transform 200ms ease, color 200ms ease;
+}
+
+.copy-email-btn:hover,
+.copy-email-btn:focus-visible {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.copy-email-btn.is-copied {
+  color: #4ade80;
+  opacity: 1;
+}
+
+[data-theme="dark"] .copy-email-btn {
+  border-left-color: rgba(255, 255, 255, 0.25);
+}
+
 /* ══════════════════════════════════════════════
    CAROUSEL BLOCK
 ══════════════════════════════════════════════ */
@@ -1684,8 +2003,19 @@ article {
 .recognition-section {
   width: 100%;
   max-width: 1300px;
-  margin: 2rem auto 0;
+  margin: 1rem auto 0;
   text-align: center;
+}
+
+/* One-line connector so the certificate reads as proof of the work just
+   shown above, not as an unrelated new section starting cold. */
+.recognition-tie-in {
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-muted);
+  max-width: 560px;
+  margin: 0 auto 1.5rem;
+  line-height: 1.5;
 }
 
 .cert-cards-row {
@@ -1705,12 +2035,25 @@ article {
   max-width: 680px;
   overflow: hidden;
   text-align: left;
-  transition: transform 300ms ease, box-shadow 300ms ease;
+  /* Same scroll-reveal pattern as .project-card: opacity/translate (not
+     `transform`, which the hover lift owns) so they don't conflict. */
+  opacity: 0;
+  translate: 0 36px;
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease,
+    opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms),
+    translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms);
 }
 
 .cert-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 40px var(--card-shadow-hover);
+}
+
+.cert-cards-row.in-view .cert-card {
+  opacity: 1;
+  translate: 0 0;
 }
 
 /* Top accent bar */
@@ -1767,7 +2110,8 @@ article {
   border-bottom: 1px solid var(--cert-img-border);
 }
 
-/* Certificate thumbnail */
+/* aspect-ratio reserves the box size before the image loads, preventing
+   layout shift; object-fit:contain on the image avoids any distortion */
 .cert-img-container {
   position: relative;
   border-radius: 0.75rem;
@@ -1778,6 +2122,7 @@ article {
   transition: transform 280ms ease, box-shadow 280ms ease;
   max-width: 420px;
   width: 100%;
+  aspect-ratio: 1.4 / 1;
 }
 
 .cert-img-container:hover {
@@ -1787,7 +2132,8 @@ article {
 
 .cert-img-thumb {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
   border-radius: 0.7rem;
 }
@@ -1964,7 +2310,7 @@ article {
   color: #9CA3AF;
 }
 
-/* Certificate thumbnail */
+/* Duplicate rule — keep in sync with .cert-img-container above */
 .cert-img-container {
   position: relative;
   border-radius: 1rem;
@@ -1972,6 +2318,7 @@ article {
   cursor: pointer;
   border: 2px solid var(--cert-img-border);
   transition: transform 220ms ease, box-shadow 220ms ease;
+  aspect-ratio: 1.4 / 1;
 }
 
 .cert-img-container:hover {
@@ -1981,7 +2328,8 @@ article {
 
 .cert-img-thumb {
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   display: block;
   border-radius: 0.85rem;
 }
@@ -2263,8 +2611,8 @@ section#projects {
 ══════════════════════════════════════════════ */
 
 .theme-toggle {
-  background: rgba(255, 255, 255, 0.15);
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
   width: 38px;
   height: 38px;
@@ -2274,18 +2622,27 @@ section#projects {
   cursor: pointer;
   font-size: 1rem;
   flex-shrink: 0;
-  transition: background 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  transition: border-color 220ms ease;
   overflow: hidden;
 }
 
 .theme-toggle:hover {
-  background: rgba(255, 255, 255, 0.28);
-  transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  background: transparent;
+  border-color: #ffffff;
 }
 
-.theme-toggle:active {
-  transform: scale(0.95);
+/* Only the icon reacts; the round border stays still */
+.theme-toggle:hover .theme-icon {
+  transform: scale(1.15);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.theme-toggle:active .theme-icon {
+  transform: scale(0.9);
 }
 
 .theme-icon {
@@ -2727,9 +3084,8 @@ section#projects {
   outline-offset: 3px;
 }
 
-/* Reduced motion: no smooth scroll or sliding track */
+/* Disable the carousel's sliding transition for reduced-motion users */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .carousel-track { transition: none; }
 }
 
@@ -2890,10 +3246,24 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   cursor: default;
   position: relative;
   z-index: 0;
-  /* Leaving: slow, soft return (600ms). Entering is set on :hover (300ms). */
+  /* Leaving: slow, soft return (600ms). Entering is set on :hover (300ms).
+     Reveal-in-view uses `opacity`/`translate` (NOT `transform`, which the
+     hover lift already owns) so the two never fight — `translate` is its
+     own CSS property and composes with `transform` instead of replacing
+     it. Each cell's --i (set in script.js, DOM order = reading order) is
+     used to stagger the delay left-to-right, row by row. */
+  opacity: 0;
+  translate: -24px 0;
   transition:
     background-color 600ms cubic-bezier(0.4, 0, 0.2, 1),
-    transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform 600ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 60ms),
+    translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 60ms);
+}
+
+.skills-grid-wrap.in-view .skill-cell {
+  opacity: 1;
+  translate: 0 0;
 }
 
 /* Bottom bar: sits in the 4px gap left below the cell when it lifts,
@@ -2964,6 +3334,25 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   transition: filter 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Font Awesome brand icons (WordPress, Elementor) stand in for a logo
+   image here, so they need centering + a font-size instead of the
+   img-sizing above; grayscale/hover behavior is inherited as-is. */
+.skill-cell-icon-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+.skill-cell-icon-wordpress {
+  color: #21759b;
+}
+
+.skill-cell-icon-elementor {
+  color: #92003b;
+}
+
 .skill-cell-name {
   font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.68rem;
@@ -3031,6 +3420,292 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   .skill-cell:hover {
     transform: none;
   }
+
+  .skill-cell {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .principle-card,
+  .principle-card::after,
+  .principle-card:hover,
+  .principle-card:hover::after {
+    transition: none;
+  }
+
+  .principle-card:hover {
+    transform: none;
+  }
+
+  .principle-card {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .project-card,
+  .project-card:hover,
+  .cert-card,
+  .cert-card:hover {
+    transition: none;
+  }
+
+  .project-card:hover,
+  .cert-card:hover {
+    transform: none;
+  }
+
+  .project-card,
+  .cert-card {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   SKILLS — PROCESS (numbered row list)
+══════════════════════════════════════════════ */
+
+.skills-process {
+  /* Exact same box formula as #about > * (which the accordion list in
+     Expertise relies on): max-width:1300px + 2rem padding, border-box,
+     centered. #skills itself overrides max-width:none for the full-bleed
+     Skills grid above, so this is reapplied here directly rather than
+     inherited, to land on the identical left/right inset as the
+     accordion — not just a similar-looking narrower width. */
+  width: 100%;
+  max-width: 1300px;
+  margin: 4rem auto 0;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+}
+
+/* Bordered frame, same treatment as .skills-grid-wrap / .principles-grid-wrap,
+   so Process reads as its own complete block with real visual weight
+   instead of thin, borderless text floating between two framed grids. */
+.process-list {
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  background: var(--card-bg);
+  padding: 0.5rem 2rem;
+}
+
+/* Left group (num + title) and the description sit at opposite ends of
+   the row, same as the accordion rows in About (num + icon + title hug
+   the left edge, the toggle hugs the right) instead of being packed
+   together with a small gap. */
+.process-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.process-row:last-child {
+  border-bottom: none;
+}
+
+.process-row-left {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  flex-shrink: 0;
+}
+
+.process-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  width: 1.5rem;
+}
+
+.process-title {
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--text-heading);
+  margin: 0;
+}
+
+.process-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin: 0;
+  text-align: right;
+  max-width: 420px;
+}
+
+/* ══════════════════════════════════════════════
+   SKILLS — PRINCIPLES (card grid)
+══════════════════════════════════════════════ */
+
+.skills-principles {
+  /* Same box formula as .skills-process (and #about > *, which the
+     accordion list relies on) so all three land on the identical
+     left/right inset. */
+  width: 100%;
+  max-width: 1300px;
+  margin: 4rem auto 0;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+}
+
+/* Same continuous-frame treatment as .skills-grid-wrap / .skills-grid:
+   one bordered card around the whole grid, cells divided by internal
+   lines instead of each being its own separate rounded card. */
+.principles-grid-wrap {
+  width: 100%;
+  border: 1px solid var(--card-border);
+  border-radius: 1.25rem;
+  background: var(--card-bg);
+}
+
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.principle-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.75rem 1.5rem;
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  cursor: default;
+  position: relative;
+  z-index: 0;
+  /* Same hover/leave timing split as .skill-cell: slow return (600ms),
+     fast entrance on :hover (300ms, set below). Scroll-reveal entrance
+     uses opacity/translate (not transform) so it never fights the hover
+     lift. --i is set per card in script.js. */
+  opacity: 0;
+  translate: -24px 0;
+  transition:
+    background-color 600ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 600ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 60ms),
+    translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 60ms);
+}
+
+.principles-grid-wrap.in-view .principle-card {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Outer edges are drawn by the frame, so drop the cell lines there
+   (3 columns, 2 rows — same nth-child logic as .skill-cell) */
+.principle-card:nth-child(3n) {
+  border-right-color: transparent;
+}
+
+.principle-card:nth-last-child(-n + 2) {
+  border-bottom-color: transparent;
+}
+
+/* Hover: same lift + flat tint + bottom bar treatment as .skill-cell */
+.principle-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background-color: #DAD8CE;
+  opacity: 0;
+  transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.principle-card:hover {
+  z-index: 2;
+  transform: translateY(-4px);
+  background-color: #F3F2EC;
+  border-bottom-color: transparent;
+  transition:
+    background-color 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.principle-card:hover::after {
+  opacity: 1;
+  transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.principle-num {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.principle-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--text-heading);
+  margin: 0 0 0.5rem;
+}
+
+.principle-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+[data-theme="dark"] .principles-grid-wrap,
+[data-theme="dark"] .process-list {
+  background: #0F162E;
+  border-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="dark"] .process-row {
+  border-bottom-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="dark"] .principle-card {
+  border-right-color: rgba(59, 130, 246, 0.18);
+  border-bottom-color: rgba(59, 130, 246, 0.18);
+}
+
+[data-theme="dark"] .principle-card:nth-child(3n) {
+  border-right-color: transparent;
+}
+
+[data-theme="dark"] .principle-card:nth-last-child(-n + 2) {
+  border-bottom-color: transparent;
+}
+
+[data-theme="dark"] .principle-card:hover {
+  background-color: #2E3340;
+}
+
+[data-theme="dark"] .principle-card::after {
+  background-color: rgba(59, 130, 246, 0.30);
+}
+
+/* Dark mode only: Process and Principle titles default to the same
+   off-white used for About's headline/Career Path (var(--text-sub))
+   instead of heading-blue, which otherwise reads as every title already
+   being "active". Principle titles turn blue only when their card is
+   hovered, matching the accordion titles' hover-only blue. Process rows
+   have no hover state, so their titles just stay off-white. */
+[data-theme="dark"] .process-title,
+[data-theme="dark"] .principle-title {
+  color: var(--text-sub);
+}
+
+[data-theme="dark"] .principle-card:hover .principle-title {
+  color: var(--text-heading);
 }
 
 
@@ -3164,4 +3839,561 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --nav-bg-glass: rgba(30, 58, 138, 0.97); }
   [data-theme="dark"] { --nav-bg-glass: rgba(17, 24, 39, 0.95); }
+}
+/* ══════════════════════════════════════════════
+   ABOUT ME — REDESIGNED CONTENT BLOCKS
+══════════════════════════════════════════════ */
+
+.about-headline {
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-heading);
+  margin-bottom: 1.25rem;
+  max-width: 640px;
+}
+
+.about-callout {
+  border-left: 4px solid #1E3A8A;
+  background: var(--card-date-bg);
+  padding: 1rem 1.5rem;
+  border-radius: 0 1rem 1rem 0;
+  font-size: 1.02rem;
+  font-style: italic;
+  color: var(--text-sub);
+  margin: 1.5rem 0;
+}
+
+[data-theme="dark"] .about-callout {
+  border-left-color: #3b82f6;
+}
+
+/* ══════════════════════════════════════════════
+   ABOUT ME — DECORATIVE PHOTO FRAME
+   (background glow + layered card-stack effect,
+   fills the space below the photo now that the
+   right column runs taller than it)
+══════════════════════════════════════════════ */
+
+.about-photo-wrap {
+  position: relative;
+  /* Aligned with the top of about-details-container (no offset), so the
+     photo and headline start at the same height. */
+  margin-top: 0;
+}
+
+.about-photo-blob {
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(circle at 38% 32%, rgba(37, 99, 235, 0.32), rgba(37, 99, 235, 0) 68%);
+  filter: blur(18px);
+  z-index: 0;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .about-photo-blob {
+  background: radial-gradient(circle at 38% 32%, rgba(96, 165, 250, 0.26), rgba(96, 165, 250, 0) 68%);
+}
+
+.about-photo-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 2rem;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 18px 40px var(--card-shadow);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.about-photo-card--one {
+  transform: rotate(-7deg) translate(-5%, 4%);
+}
+
+.about-photo-card--two {
+  transform: rotate(5deg) translate(4%, -3%);
+  opacity: 0.75;
+}
+
+.about-photo-wrap .about-pic {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
+}
+
+/* ══════════════════════════════════════════════
+   ABOUT — EDUCATION / CAREER PATH (replaces about-stats)
+══════════════════════════════════════════════ */
+
+.about-edu-career {
+  display: flex;
+  align-items: stretch;
+  gap: 2.5rem;
+  padding-top: 1rem;
+}
+
+.about-edu-career-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.about-edu-career-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.6rem;
+}
+
+.about-edu-career-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  margin: 0 0 0.35rem;
+  line-height: 1.25;
+}
+
+.about-edu-career-sub {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  margin: 0 0 0.85rem;
+  line-height: 1.5;
+}
+
+.about-edu-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  background-color: var(--text-heading);
+  padding: 0.35rem 0.85rem;
+  border-radius: 2rem;
+}
+
+.about-edu-career-divider {
+  flex: 0 0 24px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-edu-career-divider svg {
+  /* Drawn vertically to begin with (no rotate trick) — a rotated flex
+     child can get shrunk by the flexbox algorithm toward its container's
+     layout width before the rotation is ever applied, which collapsed it
+     to invisible. flex-shrink: 0 here is extra insurance either way. */
+  flex-shrink: 0;
+  width: 20px;
+  height: 90px;
+  fill: none;
+  stroke: var(--card-border);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.about-edu-career-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.about-edu-career-list li {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+
+.about-edu-career-num {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  width: 1.75rem;
+}
+
+/* ══════════════════════════════════════════════
+   EXPERTISE / EDUCATION — ACCORDION LISTS
+══════════════════════════════════════════════ */
+
+.accordion-section {
+  width: 100%;
+  margin-top: 3.5rem;
+}
+
+.accordion-section + .accordion-section {
+  margin-top: 4.5rem;
+}
+
+.accordion-list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.accordion-list-header .sub-title-med {
+  height: auto;
+  margin-bottom: 0;
+}
+
+.accordion-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.accordion-list {
+  border-top: 1px solid var(--divider);
+}
+
+.accordion-row {
+  border-bottom: 1px solid var(--divider);
+  cursor: pointer;
+  outline: none;
+}
+
+.accordion-row-main {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem 0;
+}
+
+.accordion-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  width: 1.5rem;
+}
+
+.accordion-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--card-border);
+  /* Muted by default — a plain neutral tone rather than a saturated
+     accent, so the row reads as calm until it's hovered or opened. */
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  transition: border-color 260ms ease, color 260ms ease;
+}
+
+.accordion-title {
+  flex: 1;
+  font-size: clamp(1.1rem, 2.3vw, 1.75rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: var(--text-heading);
+  margin: 0;
+  transition: color 260ms ease;
+}
+
+.accordion-toggle {
+  flex-shrink: 0;
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.accordion-toggle::before {
+  content: "+";
+}
+
+.accordion-row.is-open .accordion-toggle::before {
+  content: "\2212";
+}
+
+/* Hover and open both use the same muted navy (the site's own heading
+   color, var(--text-heading)) instead of a bright/saturated blue — a
+   quieter accent that still reads clearly as "active" without glowing. */
+.accordion-row:hover .accordion-title,
+.accordion-row.is-open .accordion-title {
+  color: var(--text-heading);
+}
+
+.accordion-row:hover .accordion-icon,
+.accordion-row.is-open .accordion-icon {
+  color: var(--text-heading);
+  border-color: var(--text-heading);
+}
+
+/* Dark mode only: accordion titles default to an off-white rather than
+   the heading blue, so the blue on hover/open (above) reads as a clear
+   state change instead of every row already looking "active". Light
+   mode keeps titles navy by default, unchanged. */
+[data-theme="dark"] .accordion-title {
+  color: var(--text-sub);
+}
+[data-theme="dark"] .accordion-row:hover .accordion-title,
+[data-theme="dark"] .accordion-row.is-open .accordion-title {
+  color: var(--text-heading);
+}
+
+/* Dark mode only: headline, Career Path items, and the Cum Laude badge
+   read as off-white instead of heading-blue, so the blue stays reserved
+   for section titles/accents rather than showing up on every line. */
+[data-theme="dark"] .about-headline,
+[data-theme="dark"] .about-edu-career-list li {
+  color: var(--text-sub);
+}
+[data-theme="dark"] .about-edu-badge {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+
+.accordion-panel-wrap {
+  max-height: 0;
+  overflow: hidden;
+  /* Ease-in-out (slow start, slow end) reads as a smooth, deliberate glide
+     rather than the "snap open" feel of an ease-out curve's fast start. */
+  transition: max-height 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.accordion-row.is-open .accordion-panel-wrap {
+  /* Opening runs noticeably slower than closing so it never feels rushed. */
+  transition: max-height 950ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.accordion-panel {
+  padding-left: 4.5rem;
+  padding-right: 2.5rem;
+  padding-bottom: 1.5rem;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 420ms ease, transform 420ms ease;
+  /* Description and tags sit side by side in one compact row instead of
+     stacked blocks — this is what actually shortens each open panel. */
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.accordion-row.is-open .accordion-panel {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 270ms;
+}
+
+.accordion-desc {
+  font-size: 0.92rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  flex: 0 0 260px;
+  max-width: 260px;
+  margin-bottom: 0;
+}
+
+.accordion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem 1.5rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.accordion-tag {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+/* ── Letter-wave reveal for accordion row titles ── */
+.accordion-title .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: transform, opacity;
+}
+
+.accordion-row.in-view .accordion-title .letter {
+  animation: accordionLetterRise 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+@keyframes accordionLetterRise {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion-title .letter {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── Same letter-wave reveal, reused for Process row titles ── */
+.process-title .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: transform, opacity;
+}
+
+.process-row.in-view .process-title .letter {
+  animation: accordionLetterRise 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .process-title .letter {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   NAV LOGO: LOGO2 in light mode, LOGO3 in dark mode
+══════════════════════════════════════════════ */
+
+.logo {
+  display: flex;
+  align-items: center;
+  line-height: 0;
+}
+
+.logo-img {
+  height: 64px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.logo-img--dark {
+  display: none;
+}
+
+[data-theme="dark"] .logo-img--light {
+  display: none;
+}
+
+[data-theme="dark"] .logo-img--dark {
+  display: block;
+}
+
+/* ══════════════════════════════════════════════
+   HERO TEXT — DIAGONAL CLIP REVEAL (bottom-up, left-leading)
+   Confirmed from the reference site's own recording: the letters
+   never move, tilt, or fade — they are always upright and fully
+   solid. Only the visible/hidden boundary moves: each line starts
+   fully hidden and is revealed from the BOTTOM of the letters
+   growing upward, with the left side revealing faster than the
+   right (a diagonal boundary, left leading) until the whole line is
+   shown — one line after another on load.
+══════════════════════════════════════════════ */
+
+#profile .hero-line {
+  --line-delay: 0ms;
+  clip-path: polygon(0% 100%, 0% 100%, 100% 100%, 100% 128%);
+}
+
+#profile .hero-line-inner {
+  display: inline-block;
+}
+
+#profile .hero-line.in-view {
+  /* Linear, not eased: measured the live computed clip-path values in a
+     headless browser and found that every eased curve we tried (even a
+     "gentle" one) front-loads most of the reveal into the first half of
+     the duration, leaving a slow, barely-visible crawl for the rest —
+     which is exactly what read as "already in position, not moving."
+     A constant-speed reveal keeps the motion visible for the whole
+     duration, with no stall at the end. */
+  animation: heroLineReveal 380ms linear forwards;
+  animation-delay: var(--line-delay);
+}
+
+@keyframes heroLineReveal {
+  0% {
+    clip-path: polygon(0% 100%, 0% 100%, 100% 100%, 100% 128%);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 0% 100%, 100% 100%, 100% 0%);
+  }
+}
+
+/* Hero buttons: fade in only (no movement), timed to start once all
+   three text lines above have finished rising. */
+#profile .btn-container {
+  opacity: 0;
+  transition: opacity 420ms ease;
+  transition-delay: var(--hero-btn-delay, 0ms);
+}
+
+#profile .btn-container.in-view {
+  opacity: 1;
+}
+
+/* Hero socials (LinkedIn/GitHub): fade in only, right after the buttons. */
+#profile #socials-container {
+  opacity: 0;
+  transition: opacity 420ms ease;
+  transition-delay: var(--hero-socials-delay, 0ms);
+}
+
+#profile #socials-container.in-view {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #profile .hero-line {
+    animation: none !important;
+    clip-path: none;
+  }
+
+  #profile .btn-container,
+  #profile #socials-container {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* Light mode only: white rounded box so LOGO2 stands out on the navy bar */
+html:not([data-theme="dark"]) .logo {
+  background: #ffffff;
+  padding: 4px 8px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Dark mode: same size container (same padding + border-radius) as light
+   mode. Solid dark navy fill with a blue border so it reads as the logo
+   mark's own box rather than just more nav-bar background. */
+[data-theme="dark"] .logo {
+  background: #0F162E;
+  padding: 4px 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }

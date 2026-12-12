@@ -1,5 +1,42 @@
-// Prevent scrollbar flash on refresh (loading lock)
-document.documentElement.classList.add("is-loading");
+// ══════════════════════════════════════════════
+// SCROLL POSITION ON RELOAD
+// ══════════════════════════════════════════════
+// Saves scroll position for restoration on reload. The actual restore runs
+// separately in the inline script at the end of index.html's <body> (before
+// this deferred file even loads). Key/threshold must match that script.
+const RELOAD_SCROLL_KEY = "reloadScrollY";
+
+const saveScrollPosition = () => {
+  try {
+    sessionStorage.setItem(RELOAD_SCROLL_KEY, String(window.scrollY));
+  } catch (err) {
+    // locked-down/private-browsing context — restoration won't persist
+  }
+};
+
+let scrollSaveTimer = null;
+window.addEventListener(
+  "scroll",
+  () => {
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(saveScrollPosition, 150);
+  },
+  { passive: true }
+);
+window.addEventListener("pagehide", saveScrollPosition);
+
+// ══════════════════════════════════════════════
+// SMOOTH SCROLL (nav-link clicks only)
+// ══════════════════════════════════════════════
+// CSS scroll-behavior stays "auto" globally; smooth scroll is requested
+// per-call here so it only applies to user-initiated nav clicks.
+const prefersReducedMotion = () =>
+  window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const smoothScrollTo = (target) => {
+  if (!target) return;
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
+};
 
 // ══════════════════════════════════════════════
 // DARK MODE TOGGLE
@@ -56,16 +93,6 @@ document.documentElement.classList.add("is-loading");
   });
 })();
 
-/** * UPDATED SCROLLBAR LOGIC:
- * We remove the loading lock when the page is fully loaded,
- * but we also add a 2.5-second failsafe for mobile users on slow networks.
- */
-const removeLoadingLock = () => {
-  document.documentElement.classList.remove("is-loading");
-};
-
-window.addEventListener("load", removeLoadingLock);
-setTimeout(removeLoadingLock, 2500); // Failsafe: unlock scroll after 2.5s regardless of asset status
 
 
 // HAMBURGER MENU (with close anim)
@@ -266,93 +293,89 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sr.reveal(".section__text__p1, .title", { interval: 100 });
 
-    // Reveal the whole skills grid as one block so ScrollReveal's inline
-    // styles never touch the individual cells' hover transitions
-    sr.reveal(".skills-grid-wrap", {
-      distance: "40px",
-      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
-      viewFactor: 0.1,
-    });
+    // About Me: reveal the callout as it scrolls in
+    sr.reveal(".about-callout", { distance: "30px" });
 
-    // Only reveal About Me cards — carousel project cards excluded
-    // to prevent double-animation conflict with carousel transitions
-    sr.reveal(".about-containers .details-container", { interval: 150 });
+    // Expertise / Education accordion rows — reveal each list's header once,
+    // then stagger the rows in underneath it
+    sr.reveal(".accordion-list-header", { distance: "20px" });
+    sr.reveal(".accordion-row", {
+      interval: 80,
+      distance: "30px",
+      easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+      viewFactor: 0.15,
+    });
   }
 
+  // Grid cell reveal: fades + slides each cell in left-to-right (row by
+  // row, in DOM/reading order) once its grid scrolls into view. Kept as a
+  // plain IntersectionObserver (not ScrollReveal) so no inline styles land
+  // on the cells and conflict with their own hover lift — see the CSS
+  // comment on .skill-cell / .principle-card for why. Shared by the Skills
+  // grid and the Principles grid.
+  const revealGridCells = (wrapSelector, cellSelector) => {
+    const wrap = document.querySelector(wrapSelector);
+    const cells = document.querySelectorAll(cellSelector);
+    if (!wrap || !cells.length) return;
 
-  // Description Modal
-  const descOverlay = document.getElementById("descOverlay");
-  const descClose = document.getElementById("descClose");
-  const descTitle = document.getElementById("descTitle");
-  const descText = document.getElementById("descText");
+    cells.forEach((cell, i) => cell.style.setProperty("--i", i));
 
-  const openDesc = (title, text, sourceCarousel) => {
-    if (!descOverlay || !descTitle || !descText) return;
+    if (!("IntersectionObserver" in window)) {
+      wrap.classList.add("in-view");
+      return;
+    }
 
-    descTitle.textContent = title || "Project Description";
-    descText.textContent = text || "No description provided.";
-
-    descOverlay.classList.remove("is-closing");
-    descOverlay.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-
-    // Pause the originating carousel
-    if (sourceCarousel) sourceCarousel.dispatchEvent(new CustomEvent("modal:open"));
-    descOverlay._sourceCarousel = sourceCarousel || null;
+    const gridObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            wrap.classList.add("in-view");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    gridObserver.observe(wrap);
   };
 
-  const closeDesc = () => {
-    if (!descOverlay) return;
+  revealGridCells(".skills-grid-wrap", ".skill-cell");
+  revealGridCells(".principles-grid-wrap", ".principle-card");
+  revealGridCells(".projects-grid", ".project-card");
+  revealGridCells(".cert-cards-row", ".cert-card");
 
-    descOverlay.classList.remove("is-open");
-    descOverlay.classList.add("is-closing");
+  // Mini-carousel for project cards with multiple screenshots (e.g. IoT Beacon)
+  document.querySelectorAll("[data-mini-carousel]").forEach((carousel) => {
+    const track = carousel.querySelector(".mini-carousel-track");
+    const slides = Array.from(track?.children || []);
+    const prevBtn = carousel.querySelector(".mini-carousel-prev");
+    const nextBtn = carousel.querySelector(".mini-carousel-next");
+    const dotsWrap = carousel.querySelector(".mini-carousel-dots");
+    if (!track || slides.length < 2) return;
 
-    setTimeout(() => {
-      descOverlay.classList.remove("is-closing");
-      descOverlay.style.display = "none";
-      // Reset display so is-open flex works next time
-      descOverlay.style.display = "";
-      document.body.style.overflow = "";
+    let current = 0;
 
-      // Resume the originating carousel
-      if (descOverlay._sourceCarousel) {
-        descOverlay._sourceCarousel.dispatchEvent(new CustomEvent("modal:close"));
-        descOverlay._sourceCarousel = null;
-      }
-    }, 220);
-  };
+    track.style.width = `${slides.length * 100}%`;
+    slides.forEach((slide) => { slide.style.width = `${100 / slides.length}%`; });
 
-  window.viewDescription = (btn, text) => {
-    const title =
-      btn?.closest(".details-container")?.querySelector(".project-title")
-        ?.textContent || "Project Description";
-    const sourceCarousel = btn?.closest("[data-carousel]") || null;
-    openDesc(title, text, sourceCarousel);
-  };
+    slides.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.className = "mini-carousel-dot" + (i === 0 ? " active" : "");
+      dot.setAttribute("aria-label", `Show screenshot ${i + 1}`);
+      dot.addEventListener("click", () => goTo(i));
+      dotsWrap?.appendChild(dot);
+    });
 
-  // New recommended way: <button class="project-desc-btn" data-title="" data-description="">
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest(".project-desc-btn");
-    if (!btn) return;
+    function goTo(index) {
+      current = ((index % slides.length) + slides.length) % slides.length;
+      track.style.transform = `translateX(-${current * (100 / slides.length)}%)`;
+      dotsWrap?.querySelectorAll(".mini-carousel-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === current);
+      });
+    }
 
-    const title =
-      btn.dataset.title ||
-      btn.closest(".details-container")?.querySelector(".project-title")
-        ?.textContent ||
-      "Project Description";
-
-    const text = btn.dataset.description || "";
-    const sourceCarousel = btn.closest("[data-carousel]") || null;
-    openDesc(title, text, sourceCarousel);
-  });
-
-  descClose?.addEventListener("click", closeDesc);
-  descOverlay?.addEventListener("click", (e) => {
-    if (e.target === descOverlay) closeDesc();
-  });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDesc();
+    prevBtn?.addEventListener("click", () => goTo(current - 1));
+    nextBtn?.addEventListener("click", () => goTo(current + 1));
   });
 
   // Active nav underline on scroll
@@ -390,19 +413,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // Click nav links: underline + close hamburger
+  // Nav link click: smooth-scroll to section, update underline, close menu
   navLinks.forEach((link) => {
-    link.addEventListener("click", () => {
+    link.addEventListener("click", (e) => {
       manualTargetId = link.getAttribute("href").replace("#", "");
+      const targetSection = document.getElementById(manualTargetId);
+      if (targetSection) {
+        e.preventDefault();
+        smoothScrollTo(targetSection);
+      }
       setActive(manualTargetId);
       closeMenu();
     });
   });
 
-  // Observe sections for underline update — scroll-position based
-  // IntersectionObserver struggles with very tall sections (e.g. Projects)
-  // when scrolling back up. Direct scroll position is more reliable.
-
+  // Scroll-position based (more reliable than IntersectionObserver for tall sections)
   const sectionList = Array.from(sections);
 
   const updateActiveFromScroll = () => {
@@ -447,9 +472,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Run once on load to set correct initial state
   updateActiveFromScroll();
 
-  // Correct underline on hash refresh
+  // Trust the URL hash only on a fresh arrival (e.g. yoursite.com/#projects),
+  // not on a reload where a saved position was already restored above —
+  // otherwise a stale hash would override the correct underline every time.
   const currentHash = window.location.hash.replace("#", "");
-  if (currentHash) setActive(currentHash);
+  if (currentHash && !window.__scrollWasRestored) {
+    setActive(currentHash);
+  }
 
   // Close hamburger when clicking outside
   document.addEventListener("click", (e) => {
@@ -868,4 +897,246 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("contact-canvas"),
     0.7
   );
+});
+// ══════════════════════════════════════════════
+// EXPERTISE / EDUCATION — ACCORDION ROWS
+// Hover-to-expand on devices with a mouse, tap-to-toggle on touch.
+// Only one row stays open at a time within each list. Height is measured
+// in JS (rather than relying on a CSS-only grid/fr trick) so the expand/
+// collapse transition animates smoothly and consistently across browsers.
+// ══════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  const supportsHover = window.matchMedia
+    ? window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    : true;
+
+  document.querySelectorAll("[data-accordion]").forEach((list) => {
+    const rows = Array.from(list.querySelectorAll("[data-accordion-row]"));
+    let closeTimer = null;
+
+    const setHeight = (row, open) => {
+      const wrap = row.querySelector(".accordion-panel-wrap");
+      const panel = row.querySelector(".accordion-panel");
+      if (!wrap || !panel) return;
+      wrap.style.maxHeight = open ? panel.scrollHeight + "px" : "0px";
+    };
+
+    const closeOthers = (except) => {
+      rows.forEach((row) => {
+        if (row !== except && row.classList.contains("is-open")) {
+          row.classList.remove("is-open");
+          setHeight(row, false);
+        }
+      });
+    };
+
+    const openRow = (row) => {
+      clearTimeout(closeTimer);
+      closeOthers(row);
+      row.classList.add("is-open");
+      setHeight(row, true);
+    };
+
+    const closeRow = (row) => {
+      row.classList.remove("is-open");
+      setHeight(row, false);
+    };
+
+    rows.forEach((row) => {
+      if (supportsHover) {
+        // Small grace delay before collapsing so quickly moving the
+        // cursor across row boundaries doesn't cause a flicker.
+        row.addEventListener("mouseenter", () => {
+          clearTimeout(closeTimer);
+          openRow(row);
+        });
+        row.addEventListener("mouseleave", () => {
+          closeTimer = setTimeout(() => closeRow(row), 120);
+        });
+        row.addEventListener("focus", () => openRow(row));
+        row.addEventListener("blur", () => closeRow(row));
+      } else {
+        row.addEventListener("click", () => {
+          if (row.classList.contains("is-open")) {
+            closeRow(row);
+          } else {
+            openRow(row);
+          }
+        });
+      }
+
+      // Keyboard support (Enter / Space) regardless of pointer type
+      row.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          if (row.classList.contains("is-open")) {
+            closeRow(row);
+          } else {
+            openRow(row);
+          }
+        }
+      });
+    });
+
+    // Keep the open row's measured height correct if the viewport is
+    // resized (text can reflow to more/fewer lines at different widths).
+    window.addEventListener("resize", () => {
+      const openRowEl = rows.find((r) => r.classList.contains("is-open"));
+      if (openRowEl) setHeight(openRowEl, true);
+    });
+  });
+});
+
+// ══════════════════════════════════════════════
+// HERO — WHOLE-LINE RISE + BUTTON/SOCIALS FADE-IN
+// Each full line ("Hello, I'm" / name / "Web Developer") rises as one
+// block along a diagonal, one line after another, as soon as the page
+// loads. The hero buttons fade in (no movement) once the text settles,
+// then the LinkedIn/GitHub icons fade in right after the buttons.
+// ══════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  const lines = document.querySelectorAll("#profile .hero-line");
+  const heroBtnContainer = document.querySelector("#profile .btn-container");
+  const heroSocials = document.querySelector("#profile #socials-container");
+  if (lines.length === 0) return;
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  if (prefersReducedMotion) {
+    // Skip the animation entirely — just make sure everything is visible.
+    lines.forEach((line) => line.classList.add("in-view"));
+    if (heroBtnContainer) heroBtnContainer.classList.add("in-view");
+    if (heroSocials) heroSocials.classList.add("in-view");
+    return;
+  }
+
+  const LINE_STAGGER_MS = 150; // gap between each line's start
+  const LINE_ANIM_MS = 380; // matches the heroLineReveal keyframe duration
+  const BTN_GAP_MS = 100; // pause after the last line before buttons fade in
+  const SOCIALS_GAP_MS = 150; // pause after the buttons before socials fade in
+
+  lines.forEach((line, index) => {
+    line.style.setProperty("--line-delay", `${index * LINE_STAGGER_MS}ms`);
+  });
+
+  const textEnd = (lines.length - 1) * LINE_STAGGER_MS + LINE_ANIM_MS;
+
+  if (heroBtnContainer) {
+    heroBtnContainer.style.setProperty(
+      "--hero-btn-delay",
+      `${textEnd + BTN_GAP_MS}ms`
+    );
+  }
+  if (heroSocials) {
+    heroSocials.style.setProperty(
+      "--hero-socials-delay",
+      `${textEnd + BTN_GAP_MS + SOCIALS_GAP_MS}ms`
+    );
+  }
+
+  // Trigger on the next frame so the browser registers the starting
+  // (opacity: 0 / translate) state before switching to "in-view".
+  requestAnimationFrame(() => {
+    lines.forEach((line) => line.classList.add("in-view"));
+    if (heroBtnContainer) heroBtnContainer.classList.add("in-view");
+    if (heroSocials) heroSocials.classList.add("in-view");
+  });
+});
+
+// ══════════════════════════════════════════════
+// TITLE LETTER-WAVE REVEAL
+// Splits each title into per-letter spans, then reveals them in a
+// left-to-right rising wave the first time its row scrolls into view
+// (each row triggers independently, once). Shared by the Expertise /
+// Education accordion rows and the Process rows.
+// ══════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  const setUpLetterWave = (titleSelector, rowSelector) => {
+    const titles = document.querySelectorAll(titleSelector);
+
+    titles.forEach((title) => {
+      const text = title.textContent;
+      title.textContent = "";
+      title.setAttribute("aria-label", text);
+
+      let letterIndex = 0;
+      Array.from(text).forEach((char) => {
+        if (char === " ") {
+          title.appendChild(document.createTextNode(" "));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "letter";
+        span.style.setProperty("--i", letterIndex);
+        span.textContent = char;
+        span.setAttribute("aria-hidden", "true");
+        title.appendChild(span);
+        letterIndex += 1;
+      });
+    });
+
+    const rows = document.querySelectorAll(rowSelector);
+
+    if ("IntersectionObserver" in window) {
+      const rowObserver = new IntersectionObserver(
+        (entries, observer) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.2, rootMargin: "0px 0px -10% 0px" }
+      );
+
+      rows.forEach((row) => rowObserver.observe(row));
+    } else {
+      // No IntersectionObserver support — just show the titles as-is.
+      rows.forEach((row) => row.classList.add("in-view"));
+    }
+  };
+
+  setUpLetterWave(".accordion-title", ".accordion-row");
+  setUpLetterWave(".process-title", ".process-row");
+});
+
+// Copy-email fallback: mailto: links do nothing if the visitor's browser/OS
+// has no default mail app registered, so give them a way to just copy the
+// address instead.
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".copy-email-btn").forEach((btn) => {
+    const email = btn.dataset.email;
+    if (!email) return;
+
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(email);
+      } catch (err) {
+        // Clipboard API unavailable/blocked — fall back to a manual copy.
+        const textarea = document.createElement("textarea");
+        textarea.value = email;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try { document.execCommand("copy"); } catch (_) { /* no-op */ }
+        document.body.removeChild(textarea);
+      }
+
+      const icon = btn.querySelector("i");
+      const prevClass = icon ? icon.className : null;
+      btn.classList.add("is-copied");
+      btn.setAttribute("title", "Copied!");
+      if (icon) icon.className = "fa-solid fa-check";
+
+      setTimeout(() => {
+        btn.classList.remove("is-copied");
+        btn.setAttribute("title", "Copy email address");
+        if (icon && prevClass) icon.className = prevClass;
+      }, 1500);
+    });
+  });
 });

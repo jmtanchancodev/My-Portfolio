@@ -38,6 +38,9 @@
 
   #hamburger-nav {
     display: flex;
+    /* Logo pinned left, toggle + menu pinned right (no extra side gaps) */
+    justify-content: space-between;
+    padding: 0 1.5rem;
   }
 
   #about {
@@ -782,4 +785,176 @@
   }
   [data-theme="dark"] .skill-cell:nth-child(2n) { border-right-color: transparent; }
   [data-theme="dark"] .skill-cell:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+}
+
+/* ══════════════════════════════════════════════
+   SKILLS — PROCESS / PRINCIPLES, RESPONSIVE
+══════════════════════════════════════════════ */
+@media screen and (max-width: 768px) {
+  .process-row {
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .process-desc {
+    flex: 1 1 100%;
+    text-align: left;
+    max-width: none;
+  }
+}
+
+@media screen and (max-width: 900px) {
+  .principles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .principle-card:nth-child(3n) { border-right-color: var(--card-border); }
+  .principle-card:nth-last-child(-n + 2) { border-bottom-color: var(--card-border); }
+  .principle-card:nth-child(2n) { border-right-color: transparent; }
+  .principle-card:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+
+  [data-theme="dark"] .principle-card:nth-child(3n),
+  [data-theme="dark"] .principle-card:nth-last-child(-n + 2) {
+    border-color: rgba(59, 130, 246, 0.18);
+  }
+  [data-theme="dark"] .principle-card:nth-child(2n) { border-right-color: transparent; }
+  [data-theme="dark"] .principle-card:nth-last-child(-n + 1) { border-bottom-color: transparent; }
+}
+
+@media screen and (max-width: 480px) {
+  .principles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .principle-card {
+    border-right-color: transparent !important;
+  }
+
+  .principle-card:not(:last-child) {
+    border-bottom-color: var(--card-border);
+  }
+
+  [data-theme="dark"] .principle-card:not(:last-child) {
+    border-bottom-color: rgba(59, 130, 246, 0.18);
+  }
+}
+/* ══════════════════════════════════════════════
+   ABOUT ME — REDESIGNED CONTENT BLOCKS, RESPONSIVE
+══════════════════════════════════════════════ */
+
+@media screen and (max-width: 1200px) {
+  .about-headline {
+    text-align: center;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 1.8rem;
+  }
+
+  .about-skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-stats {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .about-headline {
+    font-size: 1.5rem;
+  }
+
+  .about-skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-stat-row {
+    font-size: 0.85rem;
+  }
+}
+
+/* ══════════════════════════════════════════════
+   EXPERTISE / EDUCATION — ACCORDION, RESPONSIVE
+══════════════════════════════════════════════ */
+
+@media screen and (max-width: 900px) {
+  .accordion-row-main {
+    gap: 0.85rem;
+    padding: 1.1rem 0;
+  }
+
+  .accordion-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+
+  .accordion-panel {
+    padding-left: 2.6rem;
+    padding-right: 0.5rem;
+    /* Narrower than this, a fixed-width description column crowds the
+       tags — stack them instead. */
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .accordion-desc {
+    flex-basis: auto;
+    max-width: none;
+  }
+
+  .accordion-hint {
+    font-size: 0.6rem;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .accordion-num {
+    display: none;
+  }
+
+  .accordion-title {
+    font-size: 1.05rem;
+  }
+
+  .accordion-tags {
+    gap: 0.5rem 0.9rem;
+  }
+
+  .accordion-tag {
+    font-size: 0.78rem;
+  }
+}
+
+/* Nav logo image: scale down to fit smaller navbars */
+@media screen and (max-width: 600px) {
+  .logo-img { height: 56px; }
+}
+
+@media screen and (max-width: 375px) {
+  .logo-img { height: 48px; }
+}
+
+@media screen and (max-width: 320px) {
+  .logo-img { height: 42px; }
+}
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .logo-img { height: 36px; }
+  html:not([data-theme="dark"]) .logo { padding: 2px 6px; border-radius: 8px; }
+}
+
+/* Hamburger nav side padding on small phones */
+@media screen and (max-width: 600px) {
+  #hamburger-nav { padding: 0 1.25rem; }
+}
+
+@media screen and (max-width: 375px) {
+  #hamburger-nav { padding: 0 1rem; }
+}
+
+@media screen and (max-width: 320px) {
+  #hamburger-nav { padding: 0 0.75rem; }
 }

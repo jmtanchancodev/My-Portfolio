@@ -14,23 +14,37 @@
     (function() {
       const t = localStorage.getItem("theme");
       if (t === "dark") document.documentElement.dataset.theme = "dark";
-      // Default is light, no else needed
     })();
+    // Disable native scroll restoration; handled manually at the end of <body>.
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="mediaqueries.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link rel="icon" type="image/png" href="./assets/favicon3.webp">
+  <!-- display=optional avoids a late font-swap reflow that could cause a flash -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=optional" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=optional" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <link rel="stylesheet" href="mediaqueries.css?v=7" />
+  <!-- Loaded non-render-blocking; noscript fallback below -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  </noscript>
+  <link rel="icon" type="image/png" href="./assets/favicon4-rounded.png">
+  <link rel="apple-touch-icon" href="./assets/favicon4-rounded.png">
   <script src="https://unpkg.com/scrollreveal" defer></script>
-  <script src="script.js" defer></script>
+  <script src="script.js?v=8" defer></script>
 </head>
 
 <body>
   <nav id="desktop-nav">
-    <div class="logo">Jan Matthew Tanchanco</div>
+    <div class="logo">
+      <img src="./assets/LOGO2.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--light" />
+      <img src="./assets/LOGO3.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--dark" />
+    </div>
     <div style="display:flex; align-items:center; gap:2rem;">
       <ul class="nav-links">
         <li><a href="#profile">Home</a></li>
@@ -40,15 +54,18 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
       <button class="theme-toggle" id="theme-toggle-desktop" aria-label="Toggle dark mode">
-        <i class="theme-icon fa-solid fa-moon"></i>
+        <i class="theme-icon fa-regular fa-moon"></i>
       </button>
     </div>
   </nav>
   <nav id="hamburger-nav">
-    <div class="logo">Jan Matthew Tanchanco</div>
+    <div class="logo">
+      <img src="./assets/LOGO2.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--light" />
+      <img src="./assets/LOGO3.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--dark" />
+    </div>
     <div style="display:flex; align-items:center; gap:1rem;">
       <button class="theme-toggle" id="theme-toggle-mobile" aria-label="Toggle dark mode">
-        <i class="theme-icon fa-solid fa-moon"></i>
+        <i class="theme-icon fa-regular fa-moon"></i>
       </button>
       <div class="hamburger-menu">
       <div class="hamburger-icon" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Open menu">
@@ -83,15 +100,15 @@
     </div>
 
     <div class="section__text">
-      <p class="section__text__p1">Hello, I'm</p>
-      <h1 class="title">Jan Matthew Tanchanco</h1>
-      <p class="section__text__p2">Web Developer</p>
+      <p class="section__text__p1 hero-line"><span class="hero-line-inner">Hello, I'm</span></p>
+      <h1 class="title hero-line"><span class="hero-line-inner">Jan Matthew Tanchanco</span></h1>
+      <p class="section__text__p2 hero-line"><span class="hero-line-inner">Web Developer</span></p>
 
       <div class="btn-container">
         <button class="btn btn-color-1" onclick="window.open('./assets/Jan_Matthew_Tanchanco_Resume.pdf')">
           Download CV
         </button>
-        <button class="btn btn-color-2" onclick="location.href='#contact'">
+        <button class="btn btn-color-2" onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})">
           Contact Info
         </button>
       </div>
@@ -113,201 +130,159 @@
     <h1 class="title">About Me</h1>
 
     <div class="section-container">
-      <div class="section__pic-container">
-        <img src="./assets/profilepic5.webp" alt="Profile picture" class="about-pic" />
+      <div class="about-photo-column">
+        <div class="section__pic-container about-photo-wrap">
+          <div class="about-photo-blob" aria-hidden="true"></div>
+          <div class="about-photo-card about-photo-card--one" aria-hidden="true"></div>
+          <div class="about-photo-card about-photo-card--two" aria-hidden="true"></div>
+          <img src="./assets/profilepic5.webp" alt="Profile picture" class="about-pic" />
+        </div>
+        <div class="about-photo-spacer" aria-hidden="true"></div>
+        <div class="btn-container about-photo-cta">
+          <button class="btn btn-color-1" onclick="document.getElementById('projects').scrollIntoView({behavior: 'smooth'})">
+            View My Work
+          </button>
+        </div>
+        <div class="about-photo-spacer" aria-hidden="true"></div>
       </div>
       <div class="about-details-container">
-        <div class="about-containers">
-          <div class="details-container">
-            <img src="./assets/experience.webp" alt="Experience icon" class="icon" />
-            <h3>Experience</h3>
-            <p>Full-Stack Web Developer Intern<br />Arktech Philippines Inc.<br />February to May 2026</p>
-          </div>
-          <div class="details-container">
-            <img src="./assets/education.webp" alt="Education icon" class="icon" />
-            <h3>Education</h3>
-            <p>
-              BS in Information Technology, Cum Laude<br />
-              Specialized in Network Technology<br />
-              Batangas State University<br />2022–2026
-            </p>
-          </div>
-
-        </div>
+        <h2 class="about-headline">A full-stack foundation, built through real projects.</h2>
 
         <div class="text-container">
           <p>
-            I am a BSIT graduate (Cum Laude) from Batangas State University, specializing in
-            Network Technology. During my internship at Arktech Philippines Inc. (February to May
-            2026), I built three internal web systems using PHP, MySQL, JavaScript, and AJAX: a
-            live developer task-tracking dashboard, a department-based office task platform with
-            access control, and a QR-code machine maintenance checksheet system. I enjoy turning
-            real workflow problems into clear, working tools, and I am looking for an entry-level
-            role where I can keep building and learning.
+            I'm a BSIT graduate who enjoys turning real workflow problems into practical, working
+            software, from internal business systems built during my internship to personal web
+            and mobile projects.
           </p>
         </div>
-      </div>
-    </div>
 
-    <div class="expertise-education-wrapper">
-      <div class="info-column">
-        <h3 class="sub-title-med">My Expertise</h3>
-        <div class="timeline-v2">
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Full-Stack Web Development</h4>
-                <span class="card-date-tag">Feb – May 2026</span>
-              </div>
-              <p class="card-sub-header">Arktech Philippines Inc.</p>
-              <p class="card-detail-text">Built three internal systems end to end with PHP, MySQL, JavaScript, and AJAX, from database schema and API endpoints to responsive dashboards.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Database Design and Reporting</h4>
-                <span class="card-date-tag">Feb – May 2026</span>
-              </div>
-              <p class="card-sub-header">MySQL</p>
-              <p class="card-detail-text">Designed schemas and queries for task, attendance, and inspection data, with filtering, audit logs, and CSV, PDF, and Word exports.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Dashboards and Data Visualization</h4>
-                <span class="card-date-tag">Feb – May 2026</span>
-              </div>
-              <p class="card-sub-header">Chart.js and Frappe Gantt</p>
-              <p class="card-detail-text">Built live dashboards with AJAX auto-refresh, doughnut analytics, and a drag-to-reschedule Gantt chart.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Access Control and Workflows</h4>
-                <span class="card-date-tag">Feb – May 2026</span>
-              </div>
-              <p class="card-sub-header">Role-based systems</p>
-              <p class="card-detail-text">Enforced department-scoped access at the session, backend, and page level, built a Checker, Verifier, and Admin QR workflow, and automated task turnover for absent staff.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Front-End Development and QA</h4>
-                <span class="card-date-tag">Apr – Dec 2025</span>
-              </div>
-              <p class="card-sub-header">Capstone Project, Batangas State University</p>
-              <p class="card-detail-text">Built the front-end of an IoT-enabled wearable emergency beacon system and tested its features against project requirements as QA Analyst.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Mobile App Development</h4>
-                <span class="card-date-tag">July 2025</span>
-              </div>
-              <p class="card-sub-header">Lost and Found Mobile Application</p>
-              <p class="card-detail-text">Built a Lost and Found mobile application using Flutter as a summer project.</p>
-            </div>
-          </div>
-
+        <div class="about-callout">
+          Real workflow problems, turned into clear, working tools.
         </div>
-      </div>
 
-      <div class="info-column">
-        <h3 class="sub-title-med">Education Background</h3>
-        <div class="timeline-v2">
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>BS in Information Technology, Cum Laude</h4>
-                <span class="card-date-tag">Aug 2022 – Jul 2026</span>
-              </div>
-              <p class="card-sub-header">Batangas State University – JPLPC Malvar</p>
-              <p class="card-detail-text">Graduated Cum Laude with a specialization in Network Technology, building a strong base in systems, infrastructure, and web development. Dean's Lister, First and Second Semester, SY 2022-2023.</p>
-            </div>
+        <div class="about-edu-career">
+          <div class="about-edu-career-col">
+            <span class="about-edu-career-label">Education</span>
+            <h3 class="about-edu-career-title">BS Information Technology</h3>
+            <p class="about-edu-career-sub">Batangas State University &ndash; JPLPC Malvar &middot; Network Technology</p>
+            <span class="about-edu-badge">Cum Laude</span>
           </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>CCNA: Enterprise Networking, Security &amp; Automation</h4>
-                <span class="card-date-tag">January 2026</span>
-              </div>
-              <p class="card-sub-header">Batangas State University, Malvar</p>
-              <p class="card-detail-text">Completed Cisco's enterprise-level networking course covering advanced routing, switching, network security, and automation principles.</p>
-            </div>
+          <div class="about-edu-career-divider" aria-hidden="true">
+            <svg viewBox="0 0 24 120" preserveAspectRatio="none">
+              <polyline points="12,0 12,36 2,44 22,52 2,60 22,68 12,76 12,120" />
+            </svg>
           </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>APJC NetAcad Riders Round 1 Competition</h4>
-                <span class="card-date-tag">March 2025</span>
-              </div>
-              <p class="card-sub-header">Batangas State University</p>
-              <p class="card-detail-text">Competed in a regional Cisco networking challenge, demonstrating proficiency in network configuration and troubleshooting.</p>
-            </div>
+          <div class="about-edu-career-col">
+            <span class="about-edu-career-label">Career Path</span>
+            <ol class="about-edu-career-list">
+              <li><span class="about-edu-career-num">01</span>Web Developer</li>
+              <li><span class="about-edu-career-num">02</span>Full Stack Developer</li>
+              <li><span class="about-edu-career-num">03</span>UI/UX Designer</li>
+            </ol>
           </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>AWS Academy Graduate</h4>
-                <span class="card-date-tag">May 2025</span>
-              </div>
-              <p class="card-sub-header">AWS Academy Cloud Foundations</p>
-              <p class="card-detail-text">Developed a solid understanding of core AWS services, cloud security, and the foundational architecture of cloud computing.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Introduction to SQL</h4>
-                <span class="card-date-tag">February 2024</span>
-              </div>
-              <p class="card-sub-header">Online Certification</p>
-              <p class="card-detail-text">Gained foundational knowledge in relational database management, focusing on writing efficient queries and data manipulation.</p>
-            </div>
-          </div>
-
-          <div class="timeline-v2-item">
-            <div class="timeline-v2-marker"></div>
-            <div class="timeline-v2-card">
-              <div class="card-header-row">
-                <h4>Senior High School, ICT Track</h4>
-                <span class="card-date-tag">Aug 2020 – May 2022</span>
-              </div>
-              <p class="card-sub-header">FAITH Fidelis Senior High School, Tanauan, Batangas</p>
-              <p class="card-detail-text">Completed the Technical Education track in Information and Communications Technology.</p>
-            </div>
-          </div>
-
         </div>
       </div>
     </div>
+
+    <div class="accordion-section">
+      <div class="accordion-list-header">
+        <h3 class="sub-title-med">EXPERTISE</h3>
+        <span class="accordion-hint">Tap to expand</span>
+      </div>
+      <div class="accordion-list" data-accordion>
+
+        <div class="accordion-row" data-accordion-row tabindex="0">
+          <div class="accordion-row-main">
+            <span class="accordion-num">01</span>
+            <span class="accordion-icon"><i class="fa-solid fa-code" aria-hidden="true"></i></span>
+            <h4 class="accordion-title">Web Development</h4>
+            <span class="accordion-toggle" aria-hidden="true"></span>
+          </div>
+          <div class="accordion-panel-wrap">
+            <div class="accordion-panel">
+              <p class="accordion-desc">Responsive websites and full-stack web apps, front to back.</p>
+              <div class="accordion-tags">
+                <span class="accordion-tag">WordPress</span>
+                <span class="accordion-tag">Elementor</span>
+                <span class="accordion-tag">PHP</span>
+                <span class="accordion-tag">MySQL</span>
+                <span class="accordion-tag">JavaScript</span>
+                <span class="accordion-tag">REST APIs</span>
+                <span class="accordion-tag">Requirements Gathering</span>
+                <span class="accordion-tag">Code Review</span>
+                <span class="accordion-tag">Manual QA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-row" data-accordion-row tabindex="0">
+          <div class="accordion-row-main">
+            <span class="accordion-num">02</span>
+            <span class="accordion-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+            <h4 class="accordion-title">Data &amp; Dashboards</h4>
+            <span class="accordion-toggle" aria-hidden="true"></span>
+          </div>
+          <div class="accordion-panel-wrap">
+            <div class="accordion-panel">
+              <p class="accordion-desc">Database design and live dashboards with reporting tools.</p>
+              <div class="accordion-tags">
+                <span class="accordion-tag">MySQL</span>
+                <span class="accordion-tag">Schema Design</span>
+                <span class="accordion-tag">Chart.js</span>
+                <span class="accordion-tag">AJAX Polling</span>
+                <span class="accordion-tag">Report Exports</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-row" data-accordion-row tabindex="0">
+          <div class="accordion-row-main">
+            <span class="accordion-num">03</span>
+            <span class="accordion-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+            <h4 class="accordion-title">Access Control &amp; Workflows</h4>
+            <span class="accordion-toggle" aria-hidden="true"></span>
+          </div>
+          <div class="accordion-panel-wrap">
+            <div class="accordion-panel">
+              <p class="accordion-desc">Role-based access and automated QR-based approval workflows.</p>
+              <div class="accordion-tags">
+                <span class="accordion-tag">Role-Based Access</span>
+                <span class="accordion-tag">Session Management</span>
+                <span class="accordion-tag">QR Workflows</span>
+                <span class="accordion-tag">Task Automation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-row" data-accordion-row tabindex="0">
+          <div class="accordion-row-main">
+            <span class="accordion-num">04</span>
+            <span class="accordion-icon"><i class="fa-solid fa-pen-ruler" aria-hidden="true"></i></span>
+            <h4 class="accordion-title">Design &amp; Front-End Craft</h4>
+            <span class="accordion-toggle" aria-hidden="true"></span>
+          </div>
+          <div class="accordion-panel-wrap">
+            <div class="accordion-panel">
+              <p class="accordion-desc">Designing and building clean, responsive interfaces across web and mobile.</p>
+              <div class="accordion-tags">
+                <span class="accordion-tag">Flutter</span>
+                <span class="accordion-tag">Responsive UI</span>
+                <span class="accordion-tag">UI/UX Design</span>
+                <span class="accordion-tag">Wireframing</span>
+                <span class="accordion-tag">Prototyping</span>
+                <span class="accordion-tag">Design Systems</span>
+                <span class="accordion-tag">Design-to-Code Implementation</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
   </section>
 
   <!-- Skills Section -->
@@ -358,12 +333,12 @@
           <span class="skill-cell-name">C++</span>
         </div>
         <div class="skill-cell">
-          <img src="./assets/UNIT.webp" alt="Unit Testing" class="skill-cell-icon" />
-          <span class="skill-cell-name">Unit Testing</span>
+          <i class="fa-brands fa-wordpress skill-cell-icon skill-cell-icon-brand skill-cell-icon-wordpress" aria-hidden="true"></i>
+          <span class="skill-cell-name">WordPress</span>
         </div>
         <div class="skill-cell">
-          <img src="./assets/E2E.webp" alt="E2E Testing" class="skill-cell-icon" />
-          <span class="skill-cell-name">E2E Testing</span>
+          <i class="fa-brands fa-elementor skill-cell-icon skill-cell-icon-brand skill-cell-icon-elementor" aria-hidden="true"></i>
+          <span class="skill-cell-name">Elementor</span>
         </div>
         <div class="skill-cell">
           <img src="./assets/PERFORMANCE.webp" alt="Performance Testing" class="skill-cell-icon" />
@@ -387,6 +362,80 @@
         </div>
       </div>
     </div>
+
+    <div class="skills-process">
+      <h3 class="sub-title-med">PROCESS</h3>
+      <div class="process-list">
+        <div class="process-row">
+          <div class="process-row-left">
+            <span class="process-num">01</span>
+            <h4 class="process-title">RESEARCH</h4>
+          </div>
+          <p class="process-desc">Learn what the user and the business actually need.</p>
+        </div>
+        <div class="process-row">
+          <div class="process-row-left">
+            <span class="process-num">02</span>
+            <h4 class="process-title">WIREFRAMES</h4>
+          </div>
+          <p class="process-desc">Plan the layout and flow before adding visual design.</p>
+        </div>
+        <div class="process-row">
+          <div class="process-row-left">
+            <span class="process-num">03</span>
+            <h4 class="process-title">PROTOTYPE</h4>
+          </div>
+          <p class="process-desc">Build a clickable version and test it with real users.</p>
+        </div>
+        <div class="process-row">
+          <div class="process-row-left">
+            <span class="process-num">04</span>
+            <h4 class="process-title">DEVELOPMENT</h4>
+          </div>
+          <p class="process-desc">Turn the design into real, working code.</p>
+        </div>
+        <div class="process-row">
+          <div class="process-row-left">
+            <span class="process-num">05</span>
+            <h4 class="process-title">LAUNCH</h4>
+          </div>
+          <p class="process-desc">Release it, see how it performs, then improve it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="skills-principles">
+      <h3 class="sub-title-med">PRINCIPLES</h3>
+      <div class="principles-grid-wrap">
+        <div class="principles-grid">
+          <div class="principle-card">
+            <span class="principle-num">01</span>
+            <h4 class="principle-title">PRACTICALITY</h4>
+            <p class="principle-desc">Solve the real workflow problem first; polish comes after it works.</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">02</span>
+            <h4 class="principle-title">ACCESSIBILITY</h4>
+            <p class="principle-desc">Usable across devices and screen sizes, not an afterthought.</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">03</span>
+            <h4 class="principle-title">SYSTEMS</h4>
+            <p class="principle-desc">Reusable components and consistent patterns over one-off fixes.</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">04</span>
+            <h4 class="principle-title">MAINTAINABILITY</h4>
+            <p class="principle-desc">Code that's easy to read and extend, not just code that runs.</p>
+          </div>
+          <div class="principle-card">
+            <span class="principle-num">05</span>
+            <h4 class="principle-title">CONSISTENCY</h4>
+            <p class="principle-desc">Same visual language and logic from UI down to the database.</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Projects Section -->
@@ -394,758 +443,97 @@
     <p class="section__text__p1">Browse My Recent</p>
     <h1 class="title">Projects</h1>
 
-    <!-- ═══════════════════════════════════════════════════════ -->
-    <!-- CAROUSEL 2: IT Project Visualization System (Arktech) -->
-    <!-- ═══════════════════════════════════════════════════════ -->
-    <div class="carousel-block">
-      <div class="carousel-header">
-        <div class="carousel-header-text">
-          <h3 class="carousel-title">IT Project Visualization System</h3>
-          <p class="carousel-desc">A real-time PHP/MySQL web application developed during internship at Arktech Philippines Inc., featuring a dynamic Gantt chart, developer task cards with live AJAX polling, doughnut chart analytics, and multi-modal dashboards for supervisors and staff.</p>
+    <div class="projects-grid">
+
+      <!-- Bloom & Brew (WordPress / Elementor) -->
+      <div class="project-card">
+        <div class="project-card-image">
+          <img src="./assets/project-bloomandbrew.webp" alt="Bloom & Brew café website hero section" class="project-card-img" />
+        </div>
+        <div class="project-card-body">
+          <h3 class="project-card-title">Bloom & Brew</h3>
+          <p class="project-card-desc">Bloom & Brew is a café website featuring the business's menu, atmosphere, gallery, reservations, and contact information. It is built with WordPress & Elementor.</p>
+          <a href="https://bloomandbrew.jmtanchanco.com/" target="_blank" rel="noopener noreferrer" class="btn btn-color-1 project-btn project-card-btn">View Project</a>
         </div>
       </div>
 
-      <div class="carousel-inner" data-carousel>
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/IT-Devs.webp" alt="IT VIZ Developer Dashboard" class="project-img" data-full-image="./assets/IT-Devs.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Developer Dashboard</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Developer Dashboard"
-                  data-description="The Developer Dashboard is the main interface for supervisors to monitor all active developers in real time. Each developer card displays their current task, shift status, attendance state (Present, Absent, WFH, Out), and live task progress, all synced automatically via AJAX polling every 2 to 5 seconds.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/IT-Analytics.webp" alt="IT VIZ Analytics" class="project-img" data-full-image="./assets/IT-Analytics.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Analytics</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Analytics"
-                  data-description="Real-time doughnut charts built with Chart.js visualize task completion percentages per developer. Dropdown filters allow supervisors to switch between individual staff views, with instant database connectivity pulling live data from the task management system.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/IT-Gantt-Chart.webp" alt="IT VIZ Gantt Chart" class="project-img" data-full-image="./assets/IT-Gantt-Chart.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Gantt Chart</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Gantt Chart"
-                  data-description="A dynamic Gantt chart built with Frappe Gantt allowing supervisors to visualize task timelines across all developers. Tasks can be added, edited, and soft-deleted with full audit logging. A custom holiday-aware date/time picker is integrated across all task modals for accurate scheduling.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner -->
-    </div><!-- /.carousel-block -->
-
-
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- CAROUSEL 3: Office Task Visualization System (Arktech)        -->
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <div class="carousel-block">
-      <div class="carousel-header">
-        <div class="carousel-header-text">
-          <h3 class="carousel-title">Office Task Visualization System (OTV)</h3>
-          <p class="carousel-desc">A multi-department office task management platform built at Arktech Philippines Inc., featuring role-based access control, unassigned task management, and real-time task tracking across departments and staff, with automatic task turnover for absent staff.</p>
+      <!-- Machine Maintenance Checksheet (MMCS) -->
+      <div class="project-card">
+        <div class="project-card-image">
+          <img src="./assets/project-mmcs.webp" alt="Machine Maintenance Checksheet admin dashboard" class="project-card-img" />
+        </div>
+        <div class="project-card-body">
+          <h3 class="project-card-title">Machine Maintenance Checksheet (MMCS)</h3>
+          <p class="project-card-desc">A digital maintenance checksheet module developed for Arktech's Production Department, featuring QR code generation, camera-based verification, role-based access control, and optimized flat SQL queries for fast machine record management.</p>
+          <a href="https://mmcs-demo.jmtanchanco.com/kayeMatt_login.php" target="_blank" rel="noopener noreferrer" class="btn btn-color-1 project-btn project-card-btn">View Project</a>
         </div>
       </div>
 
-      <div class="carousel-inner" data-carousel>
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/OTV-Staffs.webp" alt="OTV Staff Dashboard" class="project-img" data-full-image="./assets/OTV-Staffs.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Staff Dashboard</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Staff Dashboard"
-                  data-description="Admins can monitor all staff in real time from the Staff Dashboard. Each staff card shows their current task, attendance state, and live task progress. The dashboard provides a full overview of department activity, making it easy to spot idle staff or reassign tasks on the fly.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/OTV-Analytics.webp" alt="OTV Analytics" class="project-img" data-full-image="./assets/OTV-Analytics.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Department Analytics</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Department Analytics"
-                  data-description="The Analytics page provides department-scoped task insights with staff-selectable filters. Tasks are added directly from this page by selecting a staff member. The system automatically derives the department from the selected staff, keeping the interface transparent and intuitive.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/OTV-Tasks.webp" alt="OTV Task Management" class="project-img" data-full-image="./assets/OTV-Tasks.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Task Management</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Task Management"
-                  data-description="Staff members access their personal My Tasks page to view, start, and complete their assigned tasks. Starting or finishing a task automatically triggers a bell notification to the assigned supervisor, with the action recorded in the notifications table including staff name, task name, and timestamp.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner -->
-    </div><!-- /.carousel-block -->
-
-
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- CAROUSEL 4: Machine Maintenance Checksheet (MMCS)             -->
-    <!-- Three sub-carousels: Checker → Verifier → Admin               -->
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <div class="carousel-block">
-      <div class="carousel-header">
-        <div class="carousel-header-text">
-          <h3 class="carousel-title">Machine Maintenance Checksheet (MMCS)</h3>
-          <p class="carousel-desc">A digital maintenance checksheet module developed for Arktech's Production Department, featuring QR code generation, camera-based verification, role-based access control, and optimized flat SQL queries for fast machine record management.</p>
+      <!-- Office Task Visualization System (OTV) -->
+      <div class="project-card">
+        <div class="project-card-image">
+          <img src="./assets/project-otv.webp" alt="Office Task Visualization System analytics dashboard" class="project-card-img" />
+        </div>
+        <div class="project-card-body">
+          <h3 class="project-card-title">Office Task Visualization System (OTV)</h3>
+          <p class="project-card-desc">A multi-department office task management platform built at Arktech Philippines Inc., featuring role-based access control, unassigned task management, and real-time task tracking across departments and staff, with automatic task turnover for absent staff.</p>
+          <a href="https://otv-demo.jmtanchanco.com/login.php" target="_blank" rel="noopener noreferrer" class="btn btn-color-1 project-btn project-card-btn">View Project</a>
         </div>
       </div>
 
-      <!-- ── MMCS Sub-Carousel: Checker Module ── -->
-      <p class="mmcs-sub-label">Checker Module</p>
-      <div class="carousel-inner mmcs-carousel" data-carousel data-interval="5500">
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/MMCS_Login.webp" alt="MMCS Login Portal" class="project-img" data-full-image="./assets/MMCS_Login.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Login Portal</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Login Portal"
-                      data-description="Secure login with username and password, CSRF token protection, and rate limiting with temporary account lockout after repeated failed attempts. Credentials are validated against the company's employee records.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/MMCS_Portal.webp" alt="MMCS Role Selector" class="project-img" data-full-image="./assets/MMCS_Portal.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Role Selector</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Role Selector"
-                      data-description="Smart role router that detects the user's department and position from the database, then presents only the modules they are authorized to access. Single-role users are redirected automatically; multi-role users see a module selection menu.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/CHECKER_Home.webp" alt="Checker Home" class="project-img" data-full-image="./assets/CHECKER_Home.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Checker Home</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Checker Home"
-                      data-description="Real-time machine list showing each machine's check status: To Check, Submitted, Verified, or Returned, with stat counters at the top. A FAB Scan Machine QR button allows checkers to jump directly to any machine by scanning its QR code.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/CHECKER_Preview.webp" alt="Checkpoint Overview" class="project-img" data-full-image="./assets/CHECKER_Preview.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Checkpoint Overview</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Checkpoint Overview"
-                      data-description="Pre-check overview showing all checkpoint details and spec ranges before the checker begins. The checker must scan the machine's QR code to confirm physical presence at the machine before the checksheet form unlocks.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/CHECKER_Checkpoint.webp" alt="Checkpoint Form" class="project-img" data-full-image="./assets/CHECKER_Checkpoint.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Checkpoint Form</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Checkpoint Form"
-                      data-description="Step-by-step checkpoint form with OK/NG buttons or numeric input depending on the template's answer type. Features a progress bar, nav dots, and step navigation. NG answers require a photo and remarks before proceeding. Answers are saved per step to prevent data loss.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/CHECKER_Summary.webp" alt="Review and Submit" class="project-img" data-full-image="./assets/CHECKER_Summary.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Review &amp; Submit</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Review & Submit"
-                      data-description="Full submission summary showing all answers with NG highlights, edit buttons per step, and a one-tap Submit action. A Reset button clears all answers if the checker needs to restart. Once submitted, the session moves to Pending Verification status.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner Checker -->
-
-      <!-- ── MMCS Sub-Carousel: Verifier Module ── -->
-      <p class="mmcs-sub-label">Verifier Module</p>
-      <div class="carousel-inner mmcs-carousel" data-carousel data-interval="5500">
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/VERIFIER_Home.webp" alt="Verifier Home" class="project-img" data-full-image="./assets/VERIFIER_Home.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Verifier Home</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Verifier Home"
-                      data-description="Session list grouped by status: Pending Verify, Awaiting Revision, and Verified Today, with stat counters. Each session shows the machine, checker name, step count, and submission time. A FAB QR scan button lets verifiers navigate directly to a machine's session by scanning its QR code.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/VERIFIER_Preview.webp" alt="Session Overview" class="project-img" data-full-image="./assets/VERIFIER_Preview.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Session Overview</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Session Overview"
-                      data-description="Pre-verification overview showing all of the checker's submitted answers before the verifier starts reviewing. NG steps are highlighted with the checker's remarks. The verifier claims the session here, locking it so no other verifier can edit it simultaneously.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/VERIFIER_Summary.webp" alt="Verdict Summary" class="project-img" data-full-image="./assets/VERIFIER_Summary.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Verdict Summary</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Verdict Summary"
-                      data-description="Final summary of all verdicts before submitting. Shows Approved or Rejected per step. If any step is rejected, submitting returns the session to the checker for revision with the verifier's notes attached. If all are approved, the session is marked Verified.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/VERIFIER_Reevaluate.webp" alt="Reevaluate Form" class="project-img" data-full-image="./assets/VERIFIER_Reevaluate.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Reevaluate Form</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Reevaluate Form"
-                      data-description="Round 2+ reevaluation form used when a checker resubmits revised answers. Only the previously rejected steps are shown for reevaluation. Prior-approved steps are locked and displayed as read-only, preventing accidental changes to already-accepted answers.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner Verifier -->
-
-      <!-- ── MMCS Sub-Carousel: Admin Module ── -->
-      <p class="mmcs-sub-label">Admin Module</p>
-      <div class="carousel-inner mmcs-carousel" data-carousel data-interval="5500">
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_Dashboard.webp" alt="Admin Dashboard" class="project-img" data-full-image="./assets/ADMIN_Dashboard.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Admin Dashboard</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin Dashboard"
-                      data-description="Real-time dashboard showing machine statuses across all sections, daily session stat cards, and a filterable sessions table with All, Pending, Verified, and Returned tabs. Admins can click any session row to view its full check entries.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_Machines.webp" alt="Machine Registry" class="project-img" data-full-image="./assets/ADMIN_Machines.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Machine Registry</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Machine Registry"
-                      data-description="Full machine management table with machine ID, name, model, section, template count, QR code status, and active/inactive toggle. Admins can add, edit, or soft-delete machines. QR Type 1 codes are generated per machine and can be printed directly from this page.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_Templates.webp" alt="Templates" class="project-img" data-full-image="./assets/ADMIN_Templates.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Templates</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Templates"
-                      data-description="Checkpoint template editor per machine with step ordering, answer type selection (OK/NG or Numeric), spec ranges (min/max), and optional QR Type 2 assignment for location-verified checkpoints. Templates drive the step-by-step form the checker fills out daily.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_CheckLogs.webp" alt="Check Logs" class="project-img" data-full-image="./assets/ADMIN_CheckLogs.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Check Logs</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Check Logs"
-                      data-description="Full session log history with date, machine, section, checker, verifier, revision round, status badge, NG count, submission time, and verification time. Filterable by date, section, and status. Each row has a View button linking to the full check entries for that session.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_CheckEntries.webp" alt="Check Entries" class="project-img" data-full-image="./assets/ADMIN_CheckEntries.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Check Entries</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Check Entries"
-                      data-description="Individual checkpoint entry viewer showing each step's answer, result value, NG remarks, verdict badge, and verifier notes for a specific session. NG rows are highlighted in red. Filterable by answer type and verdict status.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="carousel-slide">
-                <div class="details-container color-container">
-                  <div class="article-container">
-                    <img src="./assets/ADMIN_ExportPDF.webp" alt="Export PDF" class="project-img" data-full-image="./assets/ADMIN_ExportPDF.webp" />
-                  </div>
-                  <h2 class="experience-sub-title project-title">Export PDF</h2>
-                  <div class="btn-container">
-                    <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                    <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Export PDF"
-                      data-description="On-demand PDF generator for the maintenance checksheet form. Admins select a date range, filter by section and machine, and generate a preview grid of available checksheets. Individual sheets can be opened as formatted PDFs or all results can be batch-downloaded at once.">
-                      Description
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner Admin -->
-
-    </div><!-- /.carousel-block MMCS -->
-
-
-    <!-- ═══════════════════════════════════════════════ -->
-    <!-- CAROUSEL 1: IoT Emergency Beacon (Capstone)    -->
-    <!-- ═══════════════════════════════════════════════ -->
-    <div class="carousel-block">
-      <div class="carousel-header">
-        <div class="carousel-header-text">
-          <h3 class="carousel-title">IoT Wearable Emergency Beacon</h3>
-          <p class="carousel-desc">A capstone project developed at Batangas State University, an IoT-enabled wearable emergency beacon system for real-time disaster response coordination between rescuers and administrators.</p>
+      <!-- IT Project Visualization System -->
+      <div class="project-card">
+        <div class="project-card-image">
+          <img src="./assets/project-itviz.webp" alt="IT Project Visualization System analytics dashboard" class="project-card-img" />
         </div>
-
+        <div class="project-card-body">
+          <h3 class="project-card-title">IT Project Visualization System</h3>
+          <p class="project-card-desc">A real-time PHP/MySQL web application developed during internship at Arktech Philippines Inc., featuring a dynamic Gantt chart, developer task cards with live AJAX polling, doughnut chart analytics, and multi-modal dashboards for supervisors and staff.</p>
+          <a href="https://it-visualization-system-demo.jmtanchanco.com/" target="_blank" rel="noopener noreferrer" class="btn btn-color-1 project-btn project-card-btn">View Project</a>
+        </div>
       </div>
 
-      <div class="carousel-inner" data-carousel>
-        <div class="carousel-nav">
-          <button class="carousel-arrow carousel-arrow-left" aria-label="Previous slide">&#8592;</button>
-          <div class="carousel-viewport">
-            <div class="carousel-track">
-
-          <!-- Rescuer: Login -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/Registration.webp" alt="Login" class="project-img" data-full-image="./assets/Registration.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Login</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Login"
-                  data-description="Registration (Login)&#10;This project showcases the primary user authentication module for the system. It features secure credential input, a password visibility toggle for usability, and a dedicated password recovery flow. Built to serve both Admin and Responder roles, its design follows Data Privacy Act of 2012 principles to help protect personal access data.">
-                  Description
-                </button>
-              </div>
-            </div>
+      <!-- IoT Wearable Emergency Beacon (no live demo — mini screenshot carousel) -->
+      <div class="project-card">
+        <div class="project-card-image project-card-carousel" data-mini-carousel>
+          <div class="mini-carousel-track">
+            <img src="./assets/Registration.webp" alt="IoT Beacon Login screen" class="project-card-img" />
+            <img src="./assets/Home.webp" alt="IoT Beacon Home map view" class="project-card-img" />
+            <img src="./assets/alerts.1.webp" alt="IoT Beacon Alerts screen" class="project-card-img" />
+            <img src="./assets/members.1.webp" alt="IoT Beacon Team screen" class="project-card-img" />
+            <img src="./assets/logs.1.webp" alt="IoT Beacon Logs screen" class="project-card-img" />
+            <img src="./assets/settings.1.webp" alt="IoT Beacon Settings screen" class="project-card-img" />
+            <img src="./assets/h.admin.webp" alt="IoT Beacon Admin Home screen" class="project-card-img" />
+            <img src="./assets/alerts.admin.webp" alt="IoT Beacon Admin Alerts screen" class="project-card-img" />
+            <img src="./assets/assign.admin.webp" alt="IoT Beacon Admin Assign screen" class="project-card-img" />
+            <img src="./assets/team.admin.webp" alt="IoT Beacon Admin Team screen" class="project-card-img" />
+            <img src="./assets/add.admin.webp" alt="IoT Beacon Admin Add Team screen" class="project-card-img" />
+            <img src="./assets/logs.admin.webp" alt="IoT Beacon Admin Logs screen" class="project-card-img" />
+            <img src="./assets/login.other.webp" alt="IoT Beacon Login confirmation modal" class="project-card-img" />
+            <img src="./assets/status.other.webp" alt="IoT Beacon Status confirmation modal" class="project-card-img" />
+            <img src="./assets/logout.other.webp" alt="IoT Beacon Logout confirmation modal" class="project-card-img" />
           </div>
+          <button class="mini-carousel-arrow mini-carousel-prev" aria-label="Previous screenshot">&#8249;</button>
+          <button class="mini-carousel-arrow mini-carousel-next" aria-label="Next screenshot">&#8250;</button>
+          <div class="mini-carousel-dots"></div>
+        </div>
+        <div class="project-card-body">
+          <h3 class="project-card-title">IoT Wearable Emergency Beacon</h3>
+          <p class="project-card-desc">A capstone project developed at Batangas State University, an IoT-enabled wearable emergency beacon system for real-time disaster response coordination between rescuers and administrators.</p>
+          <button class="btn btn-color-1 project-btn project-card-btn" disabled>No Live Demo</button>
+        </div>
+      </div>
 
-          <!-- Rescuer: Home -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/Home.webp" alt="Home" class="project-img" data-full-image="./assets/Home.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Home</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Home"
-                  data-description="Home Map View&#10;This project developed the Rescuer Home Screen iLocate Map View, which is the primary interface for situational awareness. It features a map displaying the rescuer's live location alongside incoming SOS coordinates, ensuring rapid navigation. A prominent Active Rescue Alerts Notification provides a quick overview of incidents, streamlining the process for responders to access detailed Incident Alert Pages instantly.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Rescuer: Alerts -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/alerts.1.webp" alt="Alerts" class="project-img" data-full-image="./assets/alerts.1.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Alerts</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Alerts"
-                  data-description="SOS Alerts Dashboard&#10;This project involves the Emergency Response Dashboard, the central hub for managing incoming distress signals. Designed for speed, it prominently displays crucial incident details like time and date and provides rescuers with two critical action buttons: View, to instantly generate directions to the SOS location, and Respond, to accept and initiate the rescue effort.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Rescuer: Team -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/members.1.webp" alt="Team" class="project-img" data-full-image="./assets/members.1.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Team</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Team"
-                  data-description="The Rescuer Team Member Interface, which presents the name of the assigned rescue team along with a list of its members. This interface is accessible via the Rescue Team Button, located at the bottom of the screen, providing responders with quick access to team composition and coordination details.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Rescuer: Logs -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/logs.1.webp" alt="Logs" class="project-img" data-full-image="./assets/logs.1.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Logs</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Logs"
-                  data-description="The Rescuer Logs Interface, which displays a comprehensive log of all rescue activities and incidents. This interface is accessible via the Rescue Logs Button, providing responders with a detailed history of their operations and performance metrics.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Rescuer: Settings -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/settings.1.webp" alt="Settings" class="project-img" data-full-image="./assets/settings.1.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Settings</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Settings"
-                  data-description="The Rescuer Settings Interface is a secure hub where users can manage their account credentials and app preferences in one place. It allows for easy contact detail reviews and password updates, while providing quick access to essential legal policies and terms of use.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Home -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/h.admin.webp" alt="Admin Home" class="project-img" data-full-image="./assets/h.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Home</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Home"
-                  data-description="The real-time monitoring feature allows administrators to track responder locations via GPS markers on a map interface. Active rescuers are marked in green, inactive ones in yellow, and the rescuee in red. This system enables administrators to track movements, identify coverage gaps, and assign tasks based on proximity to distress calls.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Alerts -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/alerts.admin.webp" alt="Admin Alerts" class="project-img" data-full-image="./assets/alerts.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Alerts</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Alerts"
-                  data-description="The Admin Alert Dashboard, which allows administrators to manage incoming SOS signals. It includes a View Button that opens the map view along with detailed information about the incident. Additionally, the Assign Button enables the admin to assign the selected incident to a specific rescue team for response.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Assign -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/assign.admin.webp" alt="Admin Assign" class="project-img" data-full-image="./assets/assign.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Assign</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Assign"
-                  data-description="The Admin Assign Incident Interface, which includes key elements for assigning a rescue task. The Group Selection Dropdown allows the admin to choose the rescue team to handle the specific incident. The interface also includes a Confirm Button to finalize the assignment and a Cancel Button to abort the action.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Team -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/team.admin.webp" alt="Admin Team" class="project-img" data-full-image="./assets/team.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Team</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Team"
-                  data-description="The Admin Team Management Interface, which allows administrators to manage rescue teams. It includes a View Button that opens the team details and a Manage Button to edit or remove team members.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Add Team -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/add.admin.webp" alt="Admin Add Team" class="project-img" data-full-image="./assets/add.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Add Team</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Add Team"
-                  data-description="The Admin Add Team Interface, which allows administrators to add new rescue teams. It includes fields for team name and team members, along with a Submit Button to finalize the addition and a Cancel Button to abort the action.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Admin: Logs -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/logs.admin.webp" alt="Admin Logs" class="project-img" data-full-image="./assets/logs.admin.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Admin, Logs</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Admin, Logs"
-                  data-description="The Incident Monitoring Interface, showing key information for each incident. Each entry provides a real-time status such as In Progress or Resolved for easy tracking. The administrator can quickly locate specific incidents using the Search Bar and Filter Option.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Modal: Login -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/login.other.webp" alt="Login Modal" class="project-img" data-full-image="./assets/login.other.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Modal, Login</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Modal, Login"
-                  data-description="The Success Dialog serves as an immediate feedback mechanism after a user provides valid credentials. It features a green-themed layout that welcomes the user, confirms their specific role, and ensures they are aware of their successful session start before entering the dashboard.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Modal: Status -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/status.other.webp" alt="Status Modal" class="project-img" data-full-image="./assets/status.other.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Modal, Status</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Modal, Status"
-                  data-description="The Status Update Dialog is a critical confirmation step used when assigning incidents to a specific rescue group. It includes a cautionary &quot;This action cannot be undone&quot; message, preventing accidental assignments and ensuring that administrators are certain before deploying resources.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Modal: Logout -->
-          <div class="carousel-slide">
-            <div class="details-container color-container">
-              <div class="article-container">
-                <img src="./assets/logout.other.webp" alt="Logout Modal" class="project-img" data-full-image="./assets/logout.other.webp" />
-              </div>
-              <h2 class="experience-sub-title project-title">Modal, Logout</h2>
-              <div class="btn-container">
-                <button class="btn btn-color-1 project-btn" onclick="viewFullImage(this)">View</button>
-                <button class="btn btn-color-2 project-btn project-desc-btn" data-title="Modal, Logout"
-                  data-description="The Logout Confirmation Dialog acts as a security checkpoint to prevent accidental session termination. By requiring the user to confirm their intent to leave, it protects ongoing work and ensures that the user is intentionally ending their access to the sensitive data within the application.">
-                  Description
-                </button>
-              </div>
-            </div>
-          </div>
-
-            </div><!-- /.carousel-track -->
-          </div><!-- /.carousel-viewport -->
-          <button class="carousel-arrow carousel-arrow-right" aria-label="Next slide">&#8594;</button>
-        </div><!-- /.carousel-nav -->
-        <div class="carousel-dots"></div>
-      </div><!-- /.carousel-inner -->
-    </div><!-- /.carousel-block -->
+    </div><!-- /.projects-grid -->
 
 
     <!-- ════════════════════════════════════════ -->
     <!-- RECOGNITION / CERTIFICATE OF COMPLETION -->
     <!-- ════════════════════════════════════════ -->
     <div class="recognition-section">
+      <p class="recognition-tie-in">Three of the projects above were built during the internship that earned this credential</p>
       <p class="section__text__p1">Issued To</p>
-      <h2 class="title" style="color:#1E3A8A; margin-bottom: 2.5rem;">Recognition</h2>
+      <h2 class="title" style="margin-bottom: 2.5rem;">Recognition</h2>
 
       <div class="cert-cards-row">
 
@@ -1185,16 +573,6 @@
   <!-- END #projects -->
 
 
-  <!-- Description Modal -->
-  <div class="description-overlay" id="descOverlay">
-    <div class="description-container">
-      <span class="close-button" id="descClose">&times;</span>
-      <h3 id="descTitle"></h3>
-      <p id="descText"></p>
-    </div>
-  </div>
-
-
   <!-- Contact Section -->
   <section id="contact">
     <!-- Animated background: blobs, grid, particle network, cursor glow -->
@@ -1210,11 +588,16 @@
     <h1 class="title">Contact Me</h1>
 
     <div class="contact-info-upper-container">
-      <a class="contact-info-container gmail-btn"
-        href="https://mail.google.com/mail/?view=cm&fs=1&to=jmtanchanco.dev@gmail.com" target="_blank" rel="noopener">
-        <img src="./assets/email.webp" alt="Email icon" class="icon contact-icon email-icon" />
-        <span>jmtanchanco.dev@gmail.com</span>
-      </a>
+      <div class="contact-info-container gmail-btn">
+        <a class="email-mailto-link" href="mailto:jmtanchanco.dev@gmail.com?subject=Portfolio%20Inquiry">
+          <img src="./assets/email.webp" alt="Email icon" class="icon contact-icon email-icon" />
+          <span>jmtanchanco.dev@gmail.com</span>
+        </a>
+        <button type="button" class="copy-email-btn" data-email="jmtanchanco.dev@gmail.com"
+          aria-label="Copy email address" title="Copy email address">
+          <i class="fa-solid fa-copy" aria-hidden="true"></i>
+        </button>
+      </div>
       <a class="contact-info-container linkedin-btn" href="https://www.linkedin.com/in/jan-matthew-tanchanco-a2b13027a/"
         target="_blank" rel="noopener">
         <img src="./assets/linkedin.webp" alt="LinkedIn icon" class="icon contact-icon" />
@@ -1226,6 +609,27 @@
       Copyright &#169; 2026 Jan Matthew A. Tanchanco. All Rights Reserved.
     </p>
   </section>
+
+  <!-- Restores scroll position on reload. Runs here (synchronous, end of
+       body) rather than in script.js so it executes before first paint.
+       Key/threshold must match saveScrollPosition in script.js.
+       __scrollWasRestored tells script.js's nav-underline init that a real
+       position was restored, so it won't override it with a stale URL hash. -->
+  <script>
+    (function () {
+      var savedY = null;
+      try {
+        savedY = sessionStorage.getItem("reloadScrollY");
+      } catch (err) {
+        // private/locked-down context — nothing to restore
+      }
+      var y = savedY !== null ? (parseInt(savedY, 10) || 0) : 0;
+      if (y > 40) {
+        window.scrollTo(0, y);
+        window.__scrollWasRestored = true;
+      }
+    })();
+  </script>
 
 </body>
 </html>
