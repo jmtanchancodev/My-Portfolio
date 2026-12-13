@@ -3959,6 +3959,19 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   color: var(--text-heading);
   margin: 0 0 0.35rem;
   line-height: 1.25;
+
+  /* Plain fade-up instead of letter-by-letter — see the comment in
+     script.js's setupEduCareerLetterReveal for why: a full sentence gains
+     nothing from a per-character reveal, and splitting it added the
+     majority of the scroll-stutter this used to cause. */
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+.about-edu-career-col.in-view .about-edu-career-title {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .about-edu-career-sub {
@@ -3966,6 +3979,16 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   color: var(--text-primary);
   margin: 0 0 0.85rem;
   line-height: 1.5;
+
+  /* Same plain fade-up as the title, slightly delayed behind it */
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms ease 80ms, transform 500ms ease 80ms;
+}
+
+.about-edu-career-col.in-view .about-edu-career-sub {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .about-edu-badge {
@@ -4024,6 +4047,30 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   font-weight: 600;
   color: var(--text-muted);
   width: 1.75rem;
+
+  /* Fades in alongside its row's letters rather than animating itself */
+  opacity: 0;
+  transition: opacity 400ms ease 150ms;
+}
+
+.about-edu-career-col.in-view .about-edu-career-num {
+  opacity: 1;
+}
+
+/* Letter-by-letter reveal for the Education / Career Path text — each
+   character slides in from the left in sequence, matching the Expertise
+   accordion's left-to-right entrance but at the character level. */
+.letter-reveal-char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 350ms ease, transform 350ms ease;
+  transition-delay: calc(var(--i, 0) * 12ms);
+}
+
+.about-edu-career-col.in-view .letter-reveal-char {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 /* ══════════════════════════════════════════════

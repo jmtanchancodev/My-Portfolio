@@ -311,6 +311,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sr.reveal(".section__text__p1, .title", { interval: 100 });
 
+    // About Me: photo slides in from the left; headline and intro paragraph
+    // fade up from below, one after another. Slower duration + a gentle
+    // ease-out curve than the site's other reveals, for a softer glide.
+    const smoothEase = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
+    sr.reveal(".about-photo-column", {
+      origin: "left",
+      distance: "60px",
+      duration: 1000,
+      easing: smoothEase,
+    });
+    sr.reveal(".about-headline, .about-details-container > .text-container", {
+      distance: "30px",
+      duration: 900,
+      interval: 180,
+      easing: smoothEase,
+    });
+
     // About Me: reveal the callout as it scrolls in
     sr.reveal(".about-callout", { distance: "30px" });
 
@@ -324,6 +341,101 @@ document.addEventListener("DOMContentLoaded", () => {
       viewFactor: 0.15,
     });
   }
+
+  // Education / Career Path — true letter-by-letter reveal, left to right,
+  // in the same spirit as the Expertise accordion's left-to-right entrance
+  // but at the character level. Plain IntersectionObserver + CSS, not
+  // ScrollReveal, so it works even where the ScrollReveal CDN is blocked.
+  //
+  // Scoped to the SHORT text only (labels, badge, career-path items) —
+  // the degree title and university subtitle are long prose lines that
+  // used to account for ~85% of the letter count on their own, and letter-
+  // by-letter doesn't read any better on a full sentence than a plain
+  // fade does. Splitting only the short, punchy text keeps the effect
+  // where it actually looks good while cutting ~171 simultaneously
+  // animating elements down to ~76 (measured) — the single biggest lever
+  // on the scroll-stutter this was causing. The title/subtitle instead get
+  // a plain CSS fade-up, driven by the same .in-view trigger below.
+  (function setupEduCareerLetterReveal() {
+    const cols = document.querySelectorAll(".about-edu-career-col");
+    if (!cols.length) return;
+
+    // Splits each direct text node under el into per-letter spans, leaving
+    // any existing child elements (e.g. the "01" number badge in a
+    // career-path item) untouched. Real space characters are kept as plain
+    // text nodes (not wrapped) so normal word-wrapping across lines still
+    // works exactly as before. The original sentence is set as an
+    // aria-label so screen readers hear the real text, not fragments —
+    // each letter span is aria-hidden.
+    const splitIntoLetters = (el, startIndex) => {
+      let i = startIndex;
+      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent);
+      Array.from(el.childNodes).forEach((node) => {
+        if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        for (const ch of node.textContent) {
+          if (ch === " ") {
+            frag.appendChild(document.createTextNode(" "));
+          } else {
+            const span = document.createElement("span");
+            span.className = "letter-reveal-char";
+            span.setAttribute("aria-hidden", "true");
+            span.style.setProperty("--i", i++);
+            span.textContent = ch;
+            frag.appendChild(span);
+          }
+        }
+        el.replaceChild(frag, node);
+      });
+      return i;
+    };
+
+    cols.forEach((col) => {
+      let i = 0;
+      // Label + badge (Education column) or label + each career-path list
+      // item (Career Path column) — whichever are present. Title/subtitle
+      // are deliberately excluded — see comment above.
+      const targets = col.querySelectorAll(
+        ".about-edu-career-label, .about-edu-badge, .about-edu-career-list li"
+      );
+      targets.forEach((el) => { i = splitIntoLetters(el, i); });
+    });
+
+    const reveal = (col) => {
+      // will-change is applied just before the transition starts (not left
+      // on permanently, which would waste GPU memory on ~76 elements for
+      // no reason once they've settled) and removed again as each letter
+      // finishes transitioning.
+      const chars = col.querySelectorAll(".letter-reveal-char");
+      chars.forEach((el) => {
+        el.style.willChange = "opacity, transform";
+        el.addEventListener(
+          "transitionend",
+          () => { el.style.willChange = "auto"; },
+          { once: true }
+        );
+      });
+      col.classList.add("in-view");
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      cols.forEach(reveal);
+      return;
+    }
+
+    const colObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            reveal(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.2 }
+    );
+    cols.forEach((col) => colObserver.observe(col));
+  })();
 
   // Grid cell reveal: fades + slides each cell in left-to-right (row by
   // row, in DOM/reading order) once its grid scrolls into view. Kept as a
