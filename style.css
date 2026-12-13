@@ -123,14 +123,24 @@
 /* ══════════════════════════════════════════════
    SMOOTH THEME TRANSITION
 ══════════════════════════════════════════════ */
-.theme-transitioning *,
-.theme-transitioning *::before,
-.theme-transitioning *::after {
+/* Scoped down from a bare `*` (which was forcing a transition onto all
+   ~607 elements on the page, 678 simultaneous transitions measured) to cut
+   the mobile/tablet stutter on toggle:
+   - icons (`i`) and the per-letter reveal spans (`.letter-reveal-char`,
+     ~70 of them) are excluded — they only ever show an inherited color
+     with nothing of their own to crossfade, or already run their own
+     separate animation (the theme icon's spin/swap), so giving them their
+     own transition here was pure overhead with no visible benefit.
+   - box-shadow is dropped entirely — it's the most paint-expensive of the
+     four properties, and a shadow snapping instantly between themes isn't
+     something anyone notices next to the color crossfade. */
+.theme-transitioning *:not(.letter-reveal-char):not(i),
+.theme-transitioning *:not(.letter-reveal-char):not(i)::before,
+.theme-transitioning *:not(.letter-reveal-char):not(i)::after {
   transition:
     background-color 300ms ease,
     color 300ms ease,
-    border-color 300ms ease,
-    box-shadow 300ms ease !important;
+    border-color 300ms ease !important;
 }
 
 * {
@@ -2638,6 +2648,7 @@ section#projects {
   flex-shrink: 0;
   transition: border-color 220ms ease;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .theme-toggle:hover {
@@ -3993,12 +4004,12 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
 .about-edu-badge {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #ffffff;
   background-color: var(--text-heading);
-  padding: 0.35rem 0.85rem;
+  padding: 0.45rem 1.1rem;
   border-radius: 2rem;
 }
 
