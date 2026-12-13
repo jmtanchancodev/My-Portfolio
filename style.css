@@ -4063,6 +4063,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   border-bottom: 1px solid var(--divider);
   cursor: pointer;
   outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .accordion-row-main {

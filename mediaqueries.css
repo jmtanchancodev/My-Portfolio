@@ -873,6 +873,31 @@
   .about-stat-row {
     font-size: 0.85rem;
   }
+
+  /* Education / Career Path: stack full-width instead of squeezing two
+     columns side by side — at phone widths the title/subtitle wrap onto
+     several lines each, and the fixed-height zigzag divider no longer
+     lines up with either column once that happens. A plain horizontal
+     rule between the stacked blocks replaces it instead. */
+  .about-edu-career {
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .about-edu-career-divider {
+    display: none;
+  }
+
+  .about-edu-career-col {
+    width: 100%;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .about-edu-career-col:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
 }
 
 /* ══════════════════════════════════════════════
