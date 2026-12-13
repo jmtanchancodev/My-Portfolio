@@ -95,40 +95,58 @@ const smoothScrollTo = (target) => {
 
 
 
-// HAMBURGER MENU (with close anim)
-function toggleMenu() {
-  const menu = document.querySelector(".menu-links");
-  const icon = document.querySelector(".hamburger-icon");
-  if (!menu || !icon) return;
-
-  // If menu is opening
-  if (!menu.classList.contains("open")) {
-    menu.classList.remove("closing");
-    menu.classList.add("open");
-    icon.classList.add("open");
-    return;
-  }
-
-  // If menu is closing (play animation)
-  menu.classList.add("closing");
-  menu.classList.remove("open");
-  icon.classList.remove("open");
-
-  // After animation ends, remove closing state
-  setTimeout(() => {
-    menu.classList.remove("closing");
-  }, 260);
+// FULL-SCREEN MENU OVERLAY
+// Scrolling is blocked by intercepting wheel/touch input, not by changing
+// the page's layout (position:fixed) — that kept hiding the native
+// scrollbar and causing a rendering glitch, and needed a compensation hack
+// to avoid a layout jump. This way the scrollbar is never touched at all.
+function preventScroll(e) {
+  e.preventDefault();
 }
 
-// Keyboard support for the hamburger button (Enter / Space)
+function openMenuOverlay() {
+  const overlay = document.getElementById("menu-overlay");
+  const toggle = document.getElementById("menu-toggle");
+  const label = toggle?.querySelector(".menu-toggle-label");
+  if (!overlay || !toggle) return;
+
+  document.addEventListener("wheel", preventScroll, { passive: false });
+  document.addEventListener("touchmove", preventScroll, { passive: false });
+
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  toggle.setAttribute("aria-expanded", "true");
+  if (label) label.textContent = "Close";
+
+  overlay.querySelector(".menu-overlay-row")?.focus();
+}
+
+function closeMenuOverlay() {
+  const overlay = document.getElementById("menu-overlay");
+  const toggle = document.getElementById("menu-toggle");
+  const label = toggle?.querySelector(".menu-toggle-label");
+  if (!overlay || !toggle || !overlay.classList.contains("open")) return;
+
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  toggle.setAttribute("aria-expanded", "false");
+  if (label) label.textContent = "Menu";
+
+  document.removeEventListener("wheel", preventScroll);
+  document.removeEventListener("touchmove", preventScroll);
+}
+
+function toggleMenuOverlay() {
+  const overlay = document.getElementById("menu-overlay");
+  if (!overlay) return;
+  overlay.classList.contains("open") ? closeMenuOverlay() : openMenuOverlay();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
-  const hb = document.querySelector(".hamburger-icon");
-  if (!hb) return;
-  hb.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleMenu();
-    }
+  document.getElementById("menu-toggle")?.addEventListener("click", toggleMenuOverlay);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenuOverlay();
   });
 });
 
@@ -313,7 +331,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // on the cells and conflict with their own hover lift — see the CSS
   // comment on .skill-cell / .principle-card for why. Shared by the Skills
   // grid and the Principles grid.
-  const revealGridCells = (wrapSelector, cellSelector) => {
+  //
+  // perCard: true watches each cell individually instead of the wrapper,
+  // so a multi-row grid reveals row by row as the user actually scrolls to
+  // each row, rather than every cell triggering together the moment the
+  // wrapper is barely 10% visible (which left later rows already "revealed"
+  // — fully settled with no animation — long before they're ever seen).
+  const revealGridCells = (wrapSelector, cellSelector, { perCard = false } = {}) => {
     const wrap = document.querySelector(wrapSelector);
     const cells = document.querySelectorAll(cellSelector);
     if (!wrap || !cells.length) return;
@@ -322,6 +346,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!("IntersectionObserver" in window)) {
       wrap.classList.add("in-view");
+      cells.forEach((cell) => cell.classList.add("in-view"));
+      return;
+    }
+
+    if (perCard) {
+      const cardObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      cells.forEach((cell) => cardObserver.observe(cell));
       return;
     }
 
@@ -341,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   revealGridCells(".skills-grid-wrap", ".skill-cell");
   revealGridCells(".principles-grid-wrap", ".principle-card");
-  revealGridCells(".projects-grid", ".project-card");
+  revealGridCells(".projects-grid", ".project-card", { perCard: true });
   revealGridCells(".cert-cards-row", ".cert-card");
 
   // Mini-carousel for project cards with multiple screenshots (e.g. IoT Beacon)
@@ -378,54 +419,43 @@ document.addEventListener("DOMContentLoaded", () => {
     nextBtn?.addEventListener("click", () => goTo(current + 1));
   });
 
-  // Active nav underline on scroll
+  // "YOU ARE HERE" tracking on scroll, inside the menu overlay
   const sections = document.querySelectorAll("section");
-  const navLinksDesktop = document.querySelectorAll(".nav-links a");
-  const navLinksMobile = document.querySelectorAll(".menu-links a");
-  const navLinks = [...navLinksDesktop, ...navLinksMobile];
+  const menuLinks = document.querySelectorAll(".menu-overlay-row[data-menu-link]");
+  const allMenuLinks = document.querySelectorAll("[data-menu-link]");
 
   let manualTargetId = null;
 
   const setActive = (id) => {
-    navLinksDesktop.forEach((link) => link.classList.remove("active"));
-    navLinksDesktop.forEach((link) => {
-      if (link.getAttribute("href") === `#${id}`) link.classList.add("active");
+    menuLinks.forEach((link) => {
+      link.classList.toggle("is-current", link.getAttribute("href") === `#${id}`);
     });
   };
 
-  // Hamburger close helpers
-  const menu = document.querySelector(".menu-links");
-  const icon = document.querySelector(".hamburger-icon");
-  const hamburgerMenu = document.querySelector(".hamburger-menu");
-
-  const closeMenu = () => {
-    if (!menu || !icon) return;
-
-    // play close anim if your CSS supports .closing
-    if (menu.classList.contains("open")) {
-      menu.classList.add("closing");
-      menu.classList.remove("open");
-      icon.classList.remove("open");
-
-      setTimeout(() => {
-        menu.classList.remove("closing");
-      }, 260);
-    }
-  };
-
-  // Nav link click: smooth-scroll to section, update underline, close menu
-  navLinks.forEach((link) => {
+  // Nav link click: smooth-scroll to section, update "you are here", close menu
+  allMenuLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
       manualTargetId = link.getAttribute("href").replace("#", "");
       const targetSection = document.getElementById(manualTargetId);
       if (targetSection) {
         e.preventDefault();
+        closeMenuOverlay();
         smoothScrollTo(targetSection);
       }
       setActive(manualTargetId);
-      closeMenu();
     });
   });
+
+  // "Send a Message" in the menu footer: same mailto behavior as the email
+  // link in the Contact section, not a scroll-to-section link — so it's
+  // left out of allMenuLinks and just closes the overlay, letting the
+  // mailto: href open the user's email client natively.
+  const menuSendMessage = document.getElementById("menu-send-message");
+  if (menuSendMessage) {
+    menuSendMessage.addEventListener("click", () => {
+      closeMenuOverlay();
+    });
+  }
 
   // Scroll-position based (more reliable than IntersectionObserver for tall sections)
   const sectionList = Array.from(sections);
@@ -474,22 +504,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Trust the URL hash only on a fresh arrival (e.g. yoursite.com/#projects),
   // not on a reload where a saved position was already restored above —
-  // otherwise a stale hash would override the correct underline every time.
+  // otherwise a stale hash would override the correct "you are here" state.
   const currentHash = window.location.hash.replace("#", "");
   if (currentHash && !window.__scrollWasRestored) {
     setActive(currentHash);
   }
-
-  // Close hamburger when clicking outside
-  document.addEventListener("click", (e) => {
-    if (!menu || !icon || !hamburgerMenu) return;
-
-    const clickedInside = hamburgerMenu.contains(e.target);
-
-    if (menu.classList.contains("open") && !clickedInside) {
-      closeMenu();
-    }
-  });
 });
 
 // ══════════════════════════════════════════════

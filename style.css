@@ -166,18 +166,12 @@ a,
   transition: all 300ms ease;
 }
 
-nav,
-.nav-links {
-  display: flex;
-}
-
 nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
 
-  width: 100%;
   z-index: 9999;
 
   background-color: var(--nav-bg);
@@ -190,7 +184,7 @@ nav {
   border-bottom: none;
 
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
 }
 
@@ -204,29 +198,40 @@ nav {
   cursor: default;
 }
 
-.nav-links {
-  gap: 3rem;
-  list-style: none;
-  font-size: 1.1rem;
-  font-weight: 500;
+/* Right side of the nav bar: MENU trigger, then the theme toggle */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
 }
 
-/* Nav links */
-.nav-links li a {
-  color: white;
-  text-decoration: none;
+.menu-toggle {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-toggle-label {
   position: relative;
-  padding-bottom: 6px;
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+  /* Equal top/bottom padding keeps the text visually centered against the
+     circular theme toggle beside it — the bottom half also leaves room
+     for the hover underline below. */
+  padding: 6px 0;
 }
 
-/* Hover - keep white text */
-.nav-links li a:hover {
-  color: white;
-  text-decoration: none;
-}
-
-/* underline indicator (hover + active) */
-.nav-links li a::after {
+/* Thin underline on hover — same mechanic the old nav links used */
+.menu-toggle-label::after {
   content: "";
   position: absolute;
   left: 0;
@@ -237,171 +242,180 @@ nav {
   transition: width 300ms ease;
 }
 
-.nav-links li a:hover::after {
+.menu-toggle:hover .menu-toggle-label::after,
+.menu-toggle:focus-visible .menu-toggle-label::after {
   width: 100%;
 }
 
-/* Active link */
-.nav-links li a.active::after {
-  width: 100%;
+.menu-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
 
-/*
-   HAMBUGER MENU
-*/
+/* ══════════════════════════════════════════════
+   FULL-SCREEN MENU OVERLAY
+══════════════════════════════════════════════ */
 
-#hamburger-nav {
-  display: none;
-}
+.menu-overlay {
+  position: fixed;
+  top: var(--nav-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9500;
 
-.hamburger-menu {
-  position: relative;
-  display: inline-block;
-}
-
-/* Icon */
-.hamburger-icon {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 24px;
-  width: 30px;
-  cursor: pointer;
-}
+  justify-content: flex-end;
+  gap: 2rem;
 
-.hamburger-icon span {
-  width: 100%;
-  height: 2px;
-  background-color: #ffffff;
-  transition: transform 260ms ease, opacity 200ms ease;
-}
+  padding: 2rem clamp(1.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 3rem);
+  background-color: #0b0e14;
+  overflow: hidden;
 
-/* Dropdown container (Animated) */
-.menu-links {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-
-  background: var(--card-bg);
-  border-radius: 16px;
-  padding: 10px;
-
-  width: 220px;
-  box-shadow: 0 18px 40px var(--menu-shadow);
-  border: 1px solid var(--menu-border);
-
-  /* ✅ animation setup */
-  transform-origin: top right;
-  transform: translateY(-10px) scale(0.98);
-  opacity: 0;
+  /* Closed: clipped down to zero visible height at the top edge */
   visibility: hidden;
   pointer-events: none;
-
-  transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 220ms ease,
-    visibility 0s linear 260ms;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 420ms;
 }
 
-/* Open state */
-.menu-links.open {
-  transform: translateY(0) scale(1);
-  opacity: 1;
+.menu-overlay.open {
+  /* Open: the clip unrolls downward, revealing the panel top to bottom */
   visibility: visible;
   pointer-events: auto;
-
-  transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 220ms ease,
-    visibility 0s;
+  clip-path: inset(0 0 0% 0);
+  transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
-/* Links */
-.menu-links a {
+.menu-overlay-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu-overlay-row {
   display: block;
-  padding: 12px 14px;
-  border-radius: 12px;
-
-  text-align: left;
-  font-size: 1rem;
-  font-weight: 600;
-
-  color: var(--text-heading);
+  position: relative;
+  /* Masks the row's own content so it's genuinely hidden below, not just
+     offset, until menu-overlay-row-inner rises up into view — no fade. */
+  overflow: hidden;
+  padding: clamp(0.5rem, 1.4vw, 0.85rem) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   text-decoration: none;
-
-  transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
 }
 
-/* hover + tap + keyboard = royal blue */
-.menu-links a:hover,
-.menu-links a:active,
-.menu-links a:focus-visible {
-  background-color: #2563EB;
-  color: #ffffff;
-  transform: translateX(2px);
+.menu-overlay-row:first-child {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.menu-links li {
-  list-style: none;
+.menu-overlay-row-inner {
+  display: flex;
+  align-items: baseline;
 
-  /* Stagger setup */
-  opacity: 0;
-  transform: translateY(-6px);
-  transition: transform 240ms ease, opacity 240ms ease;
+  /* Starts pushed below its resting spot — fully clipped by the row's
+     overflow:hidden — then rises into place as the panel opens. The extra
+     1.5rem (beyond 100% of its own height) clears the row's own bottom
+     padding, which 100% alone doesn't account for, so no sliver of text
+     peeks out before the animation starts. */
+  transform: translateY(calc(100% + 1.5rem));
 }
 
-/* Stagger when open */
-.menu-links.open li {
-  opacity: 1;
+.menu-overlay.open .menu-overlay-row-inner {
   transform: translateY(0);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.menu-links.open li:nth-child(1) { transition-delay: 40ms; }
-.menu-links.open li:nth-child(2) { transition-delay: 80ms; }
-.menu-links.open li:nth-child(3) { transition-delay: 120ms; }
-.menu-links.open li:nth-child(4) { transition-delay: 160ms; }
-.menu-links.open li:nth-child(5) { transition-delay: 200ms; }
+.menu-overlay.open .menu-overlay-row:nth-child(1) .menu-overlay-row-inner { transition-delay: 90ms; }
+.menu-overlay.open .menu-overlay-row:nth-child(2) .menu-overlay-row-inner { transition-delay: 160ms; }
+.menu-overlay.open .menu-overlay-row:nth-child(3) .menu-overlay-row-inner { transition-delay: 230ms; }
+.menu-overlay.open .menu-overlay-row:nth-child(4) .menu-overlay-row-inner { transition-delay: 300ms; }
+.menu-overlay.open .menu-overlay-row:nth-child(5) .menu-overlay-row-inner { transition-delay: 370ms; }
 
-/* Hamburger icon X animation */
-.hamburger-icon.open span:first-child {
-  transform: rotate(45deg) translate(8px, 6px);
+.menu-overlay-row:focus-visible {
+  outline: none;
 }
 
-.hamburger-icon.open span:nth-child(2) {
+.menu-overlay-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+  font-weight: 600;
+  color: #6b7280;
+  flex-shrink: 0;
+  width: 2rem;
+  margin-right: clamp(1rem, 3vw, 2rem);
+}
+
+.menu-overlay-text {
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(1.6rem, 4.5vw, 3rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  color: #f5f5f0;
+  transition: color 220ms ease;
+}
+
+.menu-overlay-here {
+  flex-shrink: 0;
+  margin-left: 0.5rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
   opacity: 0;
+  transition: opacity 220ms ease;
 }
 
-.hamburger-icon.open span:last-child {
-  transform: rotate(-45deg) translate(8px, -6px);
+.menu-overlay-row.is-current .menu-overlay-text {
+  color: #6b7280;
 }
 
-/* Closing state */
-#hamburger-nav .menu-links.closing {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.98);
-  pointer-events: none;
-  visibility: hidden;
-  transition:
-    transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 220ms ease,
-    visibility 0s linear 260ms;
+.menu-overlay-row.is-current .menu-overlay-here {
+  opacity: 1;
 }
 
-/* Ensure the two navs are fixed and always on top */
-#desktop-nav,
-#hamburger-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 9999;
-  background-color: var(--nav-bg);
+.menu-overlay-row:hover .menu-overlay-text,
+.menu-overlay-row:focus-visible .menu-overlay-text {
+  color: #2563eb;
 }
 
-/* Keep hamburger dropdown above content */
-#hamburger-nav .menu-links {
-  z-index: 10000;
+.menu-overlay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1rem;
 }
+
+.menu-overlay-footer-link {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.menu-overlay-footer-link:hover,
+.menu-overlay-footer-link:focus-visible {
+  color: #f5f5f0;
+}
+
+.menu-overlay-footer-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(0.7rem, 1.4vw, 0.85rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
 
 /*
    Global Section
@@ -1330,7 +1344,7 @@ article {
     translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms);
 }
 
-.projects-grid.in-view .project-card {
+.project-card.in-view {
   opacity: 1;
   translate: 0 0;
 }
@@ -2885,11 +2899,6 @@ section#projects {
   color: var(--text-primary);
 }
 
-/* Nav links stay white in dark mode */
-[data-theme="dark"] .nav-links li a {
-  color: #ffffff;
-}
-
 /* Logo */
 [data-theme="dark"] .logo {
   color: #ffffff;
@@ -3076,7 +3085,6 @@ section#projects {
 }
 
 /* Visible keyboard focus */
-.hamburger-icon:focus-visible,
 #socials-container a:focus-visible,
 .carousel-arrow:focus-visible,
 .carousel-dot:focus-visible {
@@ -3199,8 +3207,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
    (box-shadow so the nav height does not change)
 ══════════════════════════════════════════════ */
 
-[data-theme="dark"] #desktop-nav,
-[data-theme="dark"] #hamburger-nav {
+[data-theme="dark"] #main-nav {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -3828,8 +3835,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   --nav-bg-glass: rgba(17, 24, 39, 0.80);
 }
 
-#desktop-nav,
-#hamburger-nav {
+#main-nav {
   background-color: var(--nav-bg-glass);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);

@@ -40,49 +40,65 @@
 </head>
 
 <body>
-  <nav id="desktop-nav">
+  <nav id="main-nav">
     <div class="logo">
       <img src="./assets/LOGO2.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--light" />
       <img src="./assets/LOGO3.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--dark" />
     </div>
-    <div style="display:flex; align-items:center; gap:2rem;">
-      <ul class="nav-links">
-        <li><a href="#profile">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-      <button class="theme-toggle" id="theme-toggle-desktop" aria-label="Toggle dark mode">
+    <div class="nav-actions">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-overlay" aria-label="Open menu">
+        <span class="menu-toggle-label">Menu</span>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">
         <i class="theme-icon fa-regular fa-moon"></i>
       </button>
     </div>
   </nav>
-  <nav id="hamburger-nav">
-    <div class="logo">
-      <img src="./assets/LOGO2.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--light" />
-      <img src="./assets/LOGO3.webp" alt="Jan Matthew Tanchanco" class="logo-img logo-img--dark" />
+
+  <div class="menu-overlay" id="menu-overlay" aria-hidden="true">
+    <div class="menu-overlay-list" role="navigation" aria-label="Primary">
+      <a href="#profile" class="menu-overlay-row" data-menu-link>
+        <span class="menu-overlay-row-inner">
+          <span class="menu-overlay-num">01</span>
+          <span class="menu-overlay-text">Home</span>
+          <span class="menu-overlay-here">&mdash; you are here</span>
+        </span>
+      </a>
+      <a href="#about" class="menu-overlay-row" data-menu-link>
+        <span class="menu-overlay-row-inner">
+          <span class="menu-overlay-num">02</span>
+          <span class="menu-overlay-text">About</span>
+          <span class="menu-overlay-here">&mdash; you are here</span>
+        </span>
+      </a>
+      <a href="#skills" class="menu-overlay-row" data-menu-link>
+        <span class="menu-overlay-row-inner">
+          <span class="menu-overlay-num">03</span>
+          <span class="menu-overlay-text">Skills</span>
+          <span class="menu-overlay-here">&mdash; you are here</span>
+        </span>
+      </a>
+      <a href="#projects" class="menu-overlay-row" data-menu-link>
+        <span class="menu-overlay-row-inner">
+          <span class="menu-overlay-num">04</span>
+          <span class="menu-overlay-text">Projects</span>
+          <span class="menu-overlay-here">&mdash; you are here</span>
+        </span>
+      </a>
+      <a href="#contact" class="menu-overlay-row" data-menu-link>
+        <span class="menu-overlay-row-inner">
+          <span class="menu-overlay-num">05</span>
+          <span class="menu-overlay-text">Contact</span>
+          <span class="menu-overlay-here">&mdash; you are here</span>
+        </span>
+      </a>
     </div>
-    <div style="display:flex; align-items:center; gap:1rem;">
-      <button class="theme-toggle" id="theme-toggle-mobile" aria-label="Toggle dark mode">
-        <i class="theme-icon fa-regular fa-moon"></i>
-      </button>
-      <div class="hamburger-menu">
-      <div class="hamburger-icon" onclick="toggleMenu()" role="button" tabindex="0" aria-label="Open menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-      <ul class="menu-links">
-        <li><a href="#profile" onclick="toggleMenu()">Home</a></li>
-        <li><a href="#about" onclick="toggleMenu()">About</a></li>
-        <li><a href="#skills" onclick="toggleMenu()">Skills</a></li>
-        <li><a href="#projects" onclick="toggleMenu()">Projects</a></li>
-        <li><a href="#contact" onclick="toggleMenu()">Contact</a></li>
-      </ul>
+
+    <div class="menu-overlay-footer">
+      <a href="mailto:jmtanchanco.dev@gmail.com?subject=Portfolio%20Inquiry" class="menu-overlay-footer-link" id="menu-send-message">Send a Message</a>
+      <span class="menu-overlay-footer-name">Jan Matthew Tanchanco</span>
     </div>
-    </div>
-  </nav>
+  </div>
 
   <!-- Profile Section -->
   <section id="profile">
@@ -163,8 +179,8 @@
         <div class="about-edu-career">
           <div class="about-edu-career-col">
             <span class="about-edu-career-label">Education</span>
-            <h3 class="about-edu-career-title">BS Information Technology</h3>
-            <p class="about-edu-career-sub">Batangas State University &ndash; JPLPC Malvar &middot; Network Technology</p>
+            <h3 class="about-edu-career-title">BS Information Technology, Major in Network Technology</h3>
+            <p class="about-edu-career-sub">Batangas State University Jose P. Laurel Polytechnic College</p>
             <span class="about-edu-badge">Cum Laude</span>
           </div>
           <div class="about-edu-career-divider" aria-hidden="true">
