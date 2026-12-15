@@ -256,6 +256,16 @@
     max-width: 320px;
   }
 
+  /* Matches specificity with style.css's #profile .btn so the mobile
+     full-width pill (above) isn't overridden by the desktop auto-width. */
+  #profile .btn {
+    width: 100%;
+  }
+
+  #profile .btn i {
+    display: inline-block;
+  }
+
   .btn-container {
     flex-direction: column;
     align-items: center;
@@ -397,11 +407,6 @@
     font-size: 14px;
   }
 
-  /* Fix 9: Shrink subtitle on very small screens */
-  .section__text__p2 {
-    font-size: 1.35rem;
-  }
-
   /* Scale down cert card top bar to prevent badge overflow */
   .cert-card-top {
     padding: 0.9rem 1rem;
@@ -419,6 +424,10 @@
     font-size: 0.62rem;
     padding: 0.25rem 0.55rem;
     letter-spacing: 0.02em;
+  }
+
+  .cert-company-inline {
+    font-size: 0.74rem;
   }
 }
 
@@ -447,11 +456,6 @@
 
   .title {
     font-size: 1.6rem;
-  }
-
-  /* Fix 9: Further shrink subtitle */
-  .section__text__p2 {
-    font-size: 1.2rem;
   }
 
   .btn {
@@ -516,6 +520,10 @@
     padding: 0.2rem 0.45rem;
     letter-spacing: 0.01em;
   }
+
+  .cert-company-inline {
+    font-size: 0.68rem;
+  }
 }
 
 
@@ -554,8 +562,13 @@
     max-width: 480px;
   }
 
+  /* No room beside the badge on mobile — drop to its own full-width row
+     instead of hiding it. Font-size is tuned further down at the 375px
+     and 320px breakpoints, which come earlier in the file. */
   .cert-company-inline {
-    display: none;
+    flex-basis: 100%;
+    margin-left: 0;
+    margin-top: 0.1rem;
   }
 
   .cert-card-footer {
@@ -574,6 +587,10 @@
   }
 
   .recognition-section {
+    /* More top room than the 1rem default (style.css), matching the
+     * breathing room other section headers get, so it doesn't end up
+     * pinched against the nav mid-scroll. */
+    margin-top: 4rem;
     padding: 0 1rem;
   }
 }
@@ -671,7 +688,7 @@
     height: min(160px, 28vw);
   }
 
-  .section__text__p2 {
+  #profile .section__text__p2 {
     font-size: 1.1rem;
     margin-bottom: 0.5rem;
   }
@@ -865,11 +882,8 @@
     font-size: 0.85rem;
   }
 
-  /* Education / Career Path: stack full-width instead of squeezing two
-     columns side by side — at phone widths the title/subtitle wrap onto
-     several lines each, and the fixed-height zigzag divider no longer
-     lines up with either column once that happens. A plain horizontal
-     rule between the stacked blocks replaces it instead. */
+  /* Stack full-width instead of two columns — the zigzag divider no
+     longer lines up once text wraps onto several lines at phone widths. */
   .about-edu-career {
     flex-direction: column;
     gap: 1.75rem;

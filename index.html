@@ -122,10 +122,10 @@
 
       <div class="btn-container">
         <button class="btn btn-color-1" onclick="window.open('./assets/Jan_Matthew_Tanchanco_Resume.pdf')">
-          Download CV
+          <i class="fa-solid fa-download" aria-hidden="true"></i> Download CV
         </button>
         <button class="btn btn-color-2" onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'})">
-          Contact Info
+          <i class="fa-regular fa-envelope" aria-hidden="true"></i> Contact Info
         </button>
       </div>
 
@@ -626,11 +626,8 @@
     </p>
   </section>
 
-  <!-- Restores scroll position on reload. Runs here (synchronous, end of
-       body) rather than in script.js so it executes before first paint.
-       Key/threshold must match saveScrollPosition in script.js.
-       __scrollWasRestored tells script.js's nav-underline init that a real
-       position was restored, so it won't override it with a stale URL hash. -->
+  <!-- Restores scroll position on reload, before first paint. Key must
+       match saveScrollPosition in script.js. -->
   <script>
     (function () {
       var savedY = null;

@@ -96,10 +96,8 @@ const smoothScrollTo = (target) => {
 
 
 // FULL-SCREEN MENU OVERLAY
-// Scrolling is blocked by intercepting wheel/touch input, not by changing
-// the page's layout (position:fixed) — that kept hiding the native
-// scrollbar and causing a rendering glitch, and needed a compensation hack
-// to avoid a layout jump. This way the scrollbar is never touched at all.
+// Scrolling is blocked via wheel/touchmove listeners rather than
+// position:fixed, so the native scrollbar is never hidden or shifted.
 function preventScroll(e) {
   e.preventDefault();
 }
@@ -312,8 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sr.reveal(".section__text__p1, .title", { interval: 100 });
 
     // About Me: photo slides in from the left; headline and intro paragraph
-    // fade up from below, one after another. Slower duration + a gentle
-    // ease-out curve than the site's other reveals, for a softer glide.
+    // fade up from below, one after another.
     const smoothEase = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
     sr.reveal(".about-photo-column", {
       origin: "left",
@@ -342,49 +339,44 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Education / Career Path — true letter-by-letter reveal, left to right,
-  // in the same spirit as the Expertise accordion's left-to-right entrance
-  // but at the character level. Plain IntersectionObserver + CSS, not
-  // ScrollReveal, so it works even where the ScrollReveal CDN is blocked.
-  //
-  // Scoped to the SHORT text only (labels, badge, career-path items) —
-  // the degree title and university subtitle are long prose lines that
-  // used to account for ~85% of the letter count on their own, and letter-
-  // by-letter doesn't read any better on a full sentence than a plain
-  // fade does. Splitting only the short, punchy text keeps the effect
-  // where it actually looks good while cutting ~171 simultaneously
-  // animating elements down to ~76 (measured) — the single biggest lever
-  // on the scroll-stutter this was causing. The title/subtitle instead get
-  // a plain CSS fade-up, driven by the same .in-view trigger below.
+  // Education / Career Path — letter-by-letter reveal, left to right, using
+  // a plain IntersectionObserver (not ScrollReveal). Scoped to short text
+  // only (labels, badge, career-path items); the title/subtitle get a
+  // plain CSS fade-up instead — see .about-edu-career-title in style.css.
   (function setupEduCareerLetterReveal() {
     const cols = document.querySelectorAll(".about-edu-career-col");
     if (!cols.length) return;
 
     // Splits each direct text node under el into per-letter spans, leaving
-    // any existing child elements (e.g. the "01" number badge in a
-    // career-path item) untouched. Real space characters are kept as plain
-    // text nodes (not wrapped) so normal word-wrapping across lines still
-    // works exactly as before. The original sentence is set as an
-    // aria-label so screen readers hear the real text, not fragments —
-    // each letter span is aria-hidden.
+    // existing child elements (e.g. the "01" number badge) untouched.
+    // Letters are grouped per word (.letter-reveal-word, white-space:
+    // nowrap) so line wraps only happen at real spaces, not mid-word. The
+    // original text is set as an aria-label for screen readers.
     const splitIntoLetters = (el, startIndex) => {
       let i = startIndex;
       if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent);
       Array.from(el.childNodes).forEach((node) => {
         if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) return;
         const frag = document.createDocumentFragment();
-        for (const ch of node.textContent) {
-          if (ch === " ") {
-            frag.appendChild(document.createTextNode(" "));
-          } else {
-            const span = document.createElement("span");
-            span.className = "letter-reveal-char";
-            span.setAttribute("aria-hidden", "true");
-            span.style.setProperty("--i", i++);
-            span.textContent = ch;
-            frag.appendChild(span);
+        const words = node.textContent.split(" ");
+        words.forEach((word, wi) => {
+          if (word) {
+            const wordSpan = document.createElement("span");
+            wordSpan.className = "letter-reveal-word";
+            for (const ch of word) {
+              const span = document.createElement("span");
+              span.className = "letter-reveal-char";
+              span.setAttribute("aria-hidden", "true");
+              span.style.setProperty("--i", i++);
+              span.textContent = ch;
+              wordSpan.appendChild(span);
+            }
+            frag.appendChild(wordSpan);
           }
-        }
+          if (wi < words.length - 1) {
+            frag.appendChild(document.createTextNode(" "));
+          }
+        });
         el.replaceChild(frag, node);
       });
       return i;
@@ -392,9 +384,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cols.forEach((col) => {
       let i = 0;
-      // Label + badge (Education column) or label + each career-path list
-      // item (Career Path column) — whichever are present. Title/subtitle
-      // are deliberately excluded — see comment above.
+      // Label + badge, or label + each career-path list item, whichever
+      // are present. Title/subtitle are deliberately excluded.
       const targets = col.querySelectorAll(
         ".about-edu-career-label, .about-edu-badge, .about-edu-career-list li"
       );
@@ -402,10 +393,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const reveal = (col) => {
-      // will-change is applied just before the transition starts (not left
-      // on permanently, which would waste GPU memory on ~76 elements for
-      // no reason once they've settled) and removed again as each letter
-      // finishes transitioning.
+      // will-change is applied just before the transition starts and
+      // removed once each letter finishes, rather than left on permanently.
       const chars = col.querySelectorAll(".letter-reveal-char");
       chars.forEach((el) => {
         el.style.willChange = "opacity, transform";
@@ -438,17 +427,11 @@ document.addEventListener("DOMContentLoaded", () => {
   })();
 
   // Grid cell reveal: fades + slides each cell in left-to-right (row by
-  // row, in DOM/reading order) once its grid scrolls into view. Kept as a
-  // plain IntersectionObserver (not ScrollReveal) so no inline styles land
-  // on the cells and conflict with their own hover lift — see the CSS
-  // comment on .skill-cell / .principle-card for why. Shared by the Skills
-  // grid and the Principles grid.
-  //
+  // row, in DOM order) once its grid scrolls into view. Plain
+  // IntersectionObserver, not ScrollReveal, so no inline styles land on
+  // the cells and conflict with their own hover lift.
   // perCard: true watches each cell individually instead of the wrapper,
-  // so a multi-row grid reveals row by row as the user actually scrolls to
-  // each row, rather than every cell triggering together the moment the
-  // wrapper is barely 10% visible (which left later rows already "revealed"
-  // — fully settled with no animation — long before they're ever seen).
+  // so a multi-row grid reveals row by row as the user scrolls to each row.
   const revealGridCells = (wrapSelector, cellSelector, { perCard = false } = {}) => {
     const wrap = document.querySelector(wrapSelector);
     const cells = document.querySelectorAll(cellSelector);
@@ -558,10 +541,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // "Send a Message" in the menu footer: same mailto behavior as the email
-  // link in the Contact section, not a scroll-to-section link — so it's
-  // left out of allMenuLinks and just closes the overlay, letting the
-  // mailto: href open the user's email client natively.
+  // "Send a Message" is a mailto link, not a scroll target, so it's left
+  // out of allMenuLinks and just closes the overlay.
   const menuSendMessage = document.getElementById("menu-send-message");
   if (menuSendMessage) {
     menuSendMessage.addEventListener("click", () => {
@@ -690,10 +671,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (btnRight) btnRight.style.display = show ? "flex" : "none";
     }
 
-    // View / Description buttons stay visually in place while the images slide.
-    // Each button box is shifted by the opposite amount of the track, with the
-    // same duration and easing, so on screen it does not move. When the slide
-    // settles, the shift is cleared and every button is bound to its new card.
+    // View/Description buttons stay visually in place while images slide,
+    // by shifting each button box the opposite amount of the track, then
+    // clearing the shift once the slide settles.
     const btnBoxes = Array.from(track.querySelectorAll(".btn-container"));
     const BTN_EASE = "transform 600ms cubic-bezier(0.4, 0, 0.2, 1)";
     let settledOffset = 0;
@@ -1031,10 +1011,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 // ══════════════════════════════════════════════
 // EXPERTISE / EDUCATION — ACCORDION ROWS
-// Hover-to-expand on devices with a mouse, tap-to-toggle on touch.
-// Only one row stays open at a time within each list. Height is measured
-// in JS (rather than relying on a CSS-only grid/fr trick) so the expand/
-// collapse transition animates smoothly and consistently across browsers.
+// Hover-to-expand with a mouse, tap-to-toggle on touch. Only one row stays
+// open per list. Height is measured in JS so the expand/collapse
+// transition animates smoothly across browsers.
 // ══════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
   const supportsHover = window.matchMedia
@@ -1120,10 +1099,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ══════════════════════════════════════════════
 // HERO — WHOLE-LINE RISE + BUTTON/SOCIALS FADE-IN
-// Each full line ("Hello, I'm" / name / "Web Developer") rises as one
-// block along a diagonal, one line after another, as soon as the page
-// loads. The hero buttons fade in (no movement) once the text settles,
-// then the LinkedIn/GitHub icons fade in right after the buttons.
+// Each hero line rises in on page load, one after another; the buttons
+// fade in once the text settles, then the social icons right after.
 // ══════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
   const lines = document.querySelectorAll("#profile .hero-line");
@@ -1178,10 +1155,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 // ══════════════════════════════════════════════
 // TITLE LETTER-WAVE REVEAL
-// Splits each title into per-letter spans, then reveals them in a
-// left-to-right rising wave the first time its row scrolls into view
-// (each row triggers independently, once). Shared by the Expertise /
-// Education accordion rows and the Process rows.
+// Splits each title into per-letter spans and reveals them in a
+// left-to-right wave the first time its row scrolls into view. Shared by
+// the Expertise/Education accordion rows and the Process rows.
 // ══════════════════════════════════════════════
 document.addEventListener("DOMContentLoaded", () => {
   const setUpLetterWave = (titleSelector, rowSelector) => {
@@ -1192,19 +1168,27 @@ document.addEventListener("DOMContentLoaded", () => {
       title.textContent = "";
       title.setAttribute("aria-label", text);
 
+      // Letters are grouped per word (.letter-word, white-space: nowrap)
+      // so line wraps only happen at real spaces, not mid-word.
       let letterIndex = 0;
-      Array.from(text).forEach((char) => {
-        if (char === " ") {
-          title.appendChild(document.createTextNode(" "));
-          return;
+      text.split(" ").forEach((word, wi, words) => {
+        if (word) {
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "letter-word";
+          Array.from(word).forEach((char) => {
+            const span = document.createElement("span");
+            span.className = "letter";
+            span.style.setProperty("--i", letterIndex);
+            span.textContent = char;
+            span.setAttribute("aria-hidden", "true");
+            wordSpan.appendChild(span);
+            letterIndex += 1;
+          });
+          title.appendChild(wordSpan);
         }
-        const span = document.createElement("span");
-        span.className = "letter";
-        span.style.setProperty("--i", letterIndex);
-        span.textContent = char;
-        span.setAttribute("aria-hidden", "true");
-        title.appendChild(span);
-        letterIndex += 1;
+        if (wi < words.length - 1) {
+          title.appendChild(document.createTextNode(" "));
+        }
       });
     });
 

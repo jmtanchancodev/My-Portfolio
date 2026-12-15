@@ -71,10 +71,8 @@
 
   /* Text */
   --text-primary:  #9ca3af;
-  /* A distinct blue instead of near-white — in light mode headings are
-     navy against gray body text (a hue difference, not just a lightness
-     difference), so dark mode needs its own hue-based contrast rather
-     than just "a lighter gray", or every heading reads as plain white. */
+  /* A distinct blue rather than near-white, matching the hue-based
+     contrast (navy on gray) used for headings in light mode. */
   --text-heading:  #60a5fa;
   --text-muted:    #6b7280;
   --text-sub:      #d1d5db;
@@ -123,17 +121,9 @@
 /* ══════════════════════════════════════════════
    SMOOTH THEME TRANSITION
 ══════════════════════════════════════════════ */
-/* Scoped down from a bare `*` (which was forcing a transition onto all
-   ~607 elements on the page, 678 simultaneous transitions measured) to cut
-   the mobile/tablet stutter on toggle:
-   - icons (`i`) and the per-letter reveal spans (`.letter-reveal-char`,
-     ~70 of them) are excluded — they only ever show an inherited color
-     with nothing of their own to crossfade, or already run their own
-     separate animation (the theme icon's spin/swap), so giving them their
-     own transition here was pure overhead with no visible benefit.
-   - box-shadow is dropped entirely — it's the most paint-expensive of the
-     four properties, and a shadow snapping instantly between themes isn't
-     something anyone notices next to the color crossfade. */
+/* Scoped to reduce transitions on toggle: icons and per-letter reveal
+   spans are excluded (no color of their own to crossfade), and box-shadow
+   is dropped since it's the most paint-expensive of the four properties. */
 .theme-transitioning *:not(.letter-reveal-char):not(i),
 .theme-transitioning *:not(.letter-reveal-char):not(i)::before,
 .theme-transitioning *:not(.letter-reveal-char):not(i)::after {
@@ -322,11 +312,9 @@ nav {
   display: flex;
   align-items: baseline;
 
-  /* Starts pushed below its resting spot — fully clipped by the row's
-     overflow:hidden — then rises into place as the panel opens. The extra
-     1.5rem (beyond 100% of its own height) clears the row's own bottom
-     padding, which 100% alone doesn't account for, so no sliver of text
-     peeks out before the animation starts. */
+  /* Fully clipped by the row's overflow:hidden, then rises into place.
+     The extra 1.5rem clears the row's own bottom padding so no sliver of
+     text is visible before the animation starts. */
   transform: translateY(calc(100% + 1.5rem));
 }
 
@@ -595,11 +583,18 @@ article {
 
 #profile .title {
   color: #ffffff;
-  font-size: 2.25rem;
+  /* Fluid size so the full name always fits on one line; caps at 2.25rem
+     (unchanged from before) on wider screens where it already fits. */
+  font-size: clamp(1.25rem, calc(7.4vw - 0.22rem), 2.25rem);
+  white-space: nowrap;
 }
 
-.section__text__p2 {
-  font-size: 1.75rem;
+#profile .section__text__p2 {
+  /* Scales fluidly with the name above (clamp of the same shape, lower
+     ratio) so the name stays the clearly larger, dominant line at every
+     mobile width. Caps at 1.75rem, unchanged from before, once the name
+     itself caps at 2.25rem. */
+  font-size: clamp(1rem, calc(5.69vw - 0.169rem), 1.75rem);
   margin-bottom: 1rem;
 }
 
@@ -650,6 +645,39 @@ article {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
+/* Icon + label, centered. Icons are mobile-only (shown in the <=600px
+   breakpoint) — at the desktop/tablet fixed button width there isn't
+   room for an icon beside the text without wrapping it to two lines. */
+#profile .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  /* Buttons don't inherit the page font by default — match the Contact
+     section's pills (Poppins, 16px) instead of the browser's default. */
+  font-family: "Poppins", sans-serif;
+  font-size: 1rem;
+  /* The shared .btn width (8rem) was sized for the old, smaller browser-
+     default font and is too narrow for 16px Poppins on one line — size to
+     content instead, like the Contact section's pills. Reset to 100% on
+     mobile (mediaqueries.css), matching the existing .btn override there. */
+  width: auto;
+  white-space: nowrap;
+  /* Match the Contact pills' padding too — more horizontal room, slightly
+     less vertical, instead of the shared .btn's uniform 1rem. */
+  padding: 0.75rem 1.15rem;
+}
+
+#profile .btn i {
+  display: none;
+  font-size: 0.9em;
+}
+
+/* Tap feedback for touch devices (hover's translateY doesn't apply on tap) */
+#profile .btn:active {
+  transform: scale(0.96);
+}
+
 /* Default: White icons */
 #profile #socials-container .icon {
   filter: brightness(0) saturate(100%)
@@ -660,11 +688,7 @@ article {
   touch-action: manipulation;
 }
 
-/* Hover: LinkedIn Blue (#0A66C2). These filter values were solved
-   numerically (simulating the actual filter pipeline against the
-   target color) to land on an exact match — the previous hand-picked
-   values were close but landed slightly toward green/cyan instead of
-   true blue. */
+/* Hover: LinkedIn Blue (#0A66C2), solved numerically for an exact match. */
 #profile #socials-container .icon:hover {
   transform: translateY(-3px);
   filter: brightness(0) saturate(100%)
@@ -1341,10 +1365,8 @@ article {
   border-radius: 1.5rem;
   overflow: hidden;
   box-shadow: 0 10px 30px var(--card-shadow);
-  /* Scroll-reveal uses opacity/translate (not `transform`, which the hover
-     lift above already owns) so the two never fight — same pattern as
-     .skill-cell / .principle-card. --i (set in script.js, DOM order) staggers
-     each card's delay. */
+  /* Uses opacity/translate, not transform (owned by the hover lift above).
+     --i (set in script.js) staggers each card's delay. */
   opacity: 0;
   translate: 0 36px;
   transition:
@@ -2085,6 +2107,7 @@ article {
   background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
   padding: 1.25rem 1.5rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   overflow: hidden;
@@ -3264,12 +3287,9 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   cursor: default;
   position: relative;
   z-index: 0;
-  /* Leaving: slow, soft return (600ms). Entering is set on :hover (300ms).
-     Reveal-in-view uses `opacity`/`translate` (NOT `transform`, which the
-     hover lift already owns) so the two never fight — `translate` is its
-     own CSS property and composes with `transform` instead of replacing
-     it. Each cell's --i (set in script.js, DOM order = reading order) is
-     used to stagger the delay left-to-right, row by row. */
+  /* Leaving is slow (600ms); entering is set on :hover (300ms). Uses
+     opacity/translate, not transform (owned by the hover lift). --i (set
+     in script.js) staggers the delay row by row. */
   opacity: 0;
   translate: -24px 0;
   transition:
@@ -3484,12 +3504,9 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 ══════════════════════════════════════════════ */
 
 .skills-process {
-  /* Exact same box formula as #about > * (which the accordion list in
-     Expertise relies on): max-width:1300px + 2rem padding, border-box,
-     centered. #skills itself overrides max-width:none for the full-bleed
-     Skills grid above, so this is reapplied here directly rather than
-     inherited, to land on the identical left/right inset as the
-     accordion — not just a similar-looking narrower width. */
+  /* Matches #about > *'s box formula so insets line up with the
+     accordion; reapplied here since #skills overrides max-width for the
+     full-bleed grid above. */
   width: 100%;
   max-width: 1300px;
   margin: 4rem auto 0;
@@ -3711,12 +3728,8 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   background-color: rgba(59, 130, 246, 0.30);
 }
 
-/* Dark mode only: Process and Principle titles default to the same
-   off-white used for About's headline/Career Path (var(--text-sub))
-   instead of heading-blue, which otherwise reads as every title already
-   being "active". Principle titles turn blue only when their card is
-   hovered, matching the accordion titles' hover-only blue. Process rows
-   have no hover state, so their titles just stay off-white. */
+/* Dark mode: titles default to off-white rather than heading-blue, which
+   otherwise reads as already "active"; Principle titles turn blue on hover. */
 [data-theme="dark"] .process-title,
 [data-theme="dark"] .principle-title {
   color: var(--text-sub);
@@ -3971,10 +3984,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   margin: 0 0 0.35rem;
   line-height: 1.25;
 
-  /* Plain fade-up instead of letter-by-letter — see the comment in
-     script.js's setupEduCareerLetterReveal for why: a full sentence gains
-     nothing from a per-character reveal, and splitting it added the
-     majority of the scroll-stutter this used to cause. */
+  /* Plain fade-up rather than letter-by-letter; see setupEduCareerLetterReveal in script.js. */
   opacity: 0;
   transform: translateY(16px);
   transition: opacity 500ms ease, transform 500ms ease;
@@ -4022,10 +4032,8 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 .about-edu-career-divider svg {
-  /* Drawn vertically to begin with (no rotate trick) — a rotated flex
-     child can get shrunk by the flexbox algorithm toward its container's
-     layout width before the rotation is ever applied, which collapsed it
-     to invisible. flex-shrink: 0 here is extra insurance either way. */
+  /* Drawn vertically to begin with, to avoid a rotated flex child being
+     shrunk to invisible by the flex algorithm. */
   flex-shrink: 0;
   width: 20px;
   height: 90px;
@@ -4066,6 +4074,11 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
 .about-edu-career-col.in-view .about-edu-career-num {
   opacity: 1;
+}
+
+/* Keeps a word's letters together on one line; see .letter-word below. */
+.letter-reveal-word {
+  white-space: nowrap;
 }
 
 /* Letter-by-letter reveal for the Education / Career Path text — each
@@ -4204,10 +4217,8 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   border-color: var(--text-heading);
 }
 
-/* Dark mode only: accordion titles default to an off-white rather than
-   the heading blue, so the blue on hover/open (above) reads as a clear
-   state change instead of every row already looking "active". Light
-   mode keeps titles navy by default, unchanged. */
+/* Dark mode: titles default to off-white so the hover/open blue above
+   reads as a clear state change rather than already "active". */
 [data-theme="dark"] .accordion-title {
   color: var(--text-sub);
 }
@@ -4287,6 +4298,13 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 /* ── Letter-wave reveal for accordion row titles ── */
+/* Keeps a word's letters together on one line instead of breaking
+   mid-word. Shared by accordion and Process titles (setUpLetterWave in
+   script.js). */
+.letter-word {
+  white-space: nowrap;
+}
+
 .accordion-title .letter {
   display: inline-block;
   opacity: 0;
@@ -4369,13 +4387,9 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 
 /* ══════════════════════════════════════════════
    HERO TEXT — DIAGONAL CLIP REVEAL (bottom-up, left-leading)
-   Confirmed from the reference site's own recording: the letters
-   never move, tilt, or fade — they are always upright and fully
-   solid. Only the visible/hidden boundary moves: each line starts
-   fully hidden and is revealed from the BOTTOM of the letters
-   growing upward, with the left side revealing faster than the
-   right (a diagonal boundary, left leading) until the whole line is
-   shown — one line after another on load.
+   Each line starts fully hidden and reveals via a moving clip-path
+   boundary, growing upward with the left side leading — letters
+   themselves never move, tilt, or fade.
 ══════════════════════════════════════════════ */
 
 #profile .hero-line {
@@ -4388,13 +4402,8 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 #profile .hero-line.in-view {
-  /* Linear, not eased: measured the live computed clip-path values in a
-     headless browser and found that every eased curve we tried (even a
-     "gentle" one) front-loads most of the reveal into the first half of
-     the duration, leaving a slow, barely-visible crawl for the rest —
-     which is exactly what read as "already in position, not moving."
-     A constant-speed reveal keeps the motion visible for the whole
-     duration, with no stall at the end. */
+  /* Linear, not eased — an eased curve front-loads the reveal and leaves
+     a slow, barely-visible crawl at the end. */
   animation: heroLineReveal 380ms linear forwards;
   animation-delay: var(--line-delay);
 }
