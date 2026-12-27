@@ -1372,6 +1372,7 @@ article {
   transition:
     transform 300ms ease,
     box-shadow 300ms ease,
+    border-color 300ms ease,
     opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms),
     translate 500ms cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i, 0) * 120ms);
 }
@@ -1395,6 +1396,7 @@ article {
 .project-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 40px var(--card-shadow-hover);
+  border-color: #2563EB;
 }
 
 .project-card-image {
@@ -1410,6 +1412,18 @@ article {
   object-fit: cover;
   object-position: top;
   display: block;
+}
+
+/* Clickable project image: opens the project details modal. No hover/focus
+   color change on the image itself — the whole card's border (above) is
+   the only hover feedback. */
+.project-card-image--expandable {
+  cursor: pointer;
+}
+
+.project-card-image--expandable:focus-visible {
+  outline: 3px solid #2563EB;
+  outline-offset: -3px;
 }
 
 .project-card-body {
@@ -1441,6 +1455,17 @@ article {
   display: inline-block;
   text-align: center;
   text-decoration: none;
+}
+
+.project-card-btn-icon {
+  margin-left: 0.5rem;
+  font-size: 0.85em;
+  display: inline-block;
+  transition: transform 250ms ease;
+}
+
+.project-card-btn:hover .project-card-btn-icon {
+  transform: translateX(4px);
 }
 
 .project-card-btn:disabled,
@@ -1607,6 +1632,146 @@ article {
   right: 1.5rem;
   font-size: 2rem;
   cursor: pointer;
+}
+
+/* ── PROJECT DETAILS MODAL (clickable project image) ───────── */
+.project-details-overlay {
+  padding: 2rem 1rem;
+  overflow-y: auto;
+}
+
+.project-details-container {
+  background: var(--card-bg);
+  border-radius: 1.5rem;
+  max-width: 640px;
+  width: 100%;
+  max-height: 90vh;
+  /* The image and text scroll independently now (see below), so the
+     container itself only needs to clip to its rounded corners. */
+  overflow: hidden;
+  position: relative;
+  margin: auto;
+  /* Image on top (its natural size), text body fills what's left and
+     scrolls on its own if it's taller than the room remaining — so a long
+     description never crops or scrolls the image itself. */
+  display: flex;
+  flex-direction: column;
+  animation: imageReveal 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+}
+
+.project-details-image {
+  width: 100%;
+  flex-shrink: 0;
+  /* Guards the slideshow arrows/dots (see mini-carousel-* below) from
+     crowding into each other if an image ever fails to load and has no
+     intrinsic size to size this box from. */
+  min-height: 160px;
+  overflow: hidden;
+  border-radius: 1.5rem 1.5rem 0 0;
+  position: relative;
+  /* Flex centering (not text-align + inline-block) so there's no stray gap
+     below the image from inline-block's line-height/baseline spacing — and
+     if min-height above ever does add extra room, it's split evenly above
+     and below instead of only appearing underneath. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Letterbox background for the rare image whose shape still doesn't fill
+     the box exactly (e.g. a portrait phone screenshot), same treatment as
+     the certificate image elsewhere. */
+  background: var(--cert-img-bg);
+}
+
+.project-details-image img {
+  /* width:auto + max-width (not width:100%) is what lets the browser size
+     the image from its own aspect ratio: a normal landscape screenshot
+     fills the full width edge to edge with no side gaps, and height just
+     follows proportionally — no cropping, no letterboxing. max-height is
+     just a safety net against an unusually tall image eating the whole
+     modal; a long description below still gets its own scroll (below). */
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  transition: opacity 150ms ease;
+}
+
+.project-details-container .close-button {
+  top: 1rem;
+  right: 1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  /* Above .project-details-image (also positioned, for its slideshow arrows)
+     so the close button stays clickable instead of the image eating the click. */
+  z-index: 3;
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.65);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  transition: background-color 200ms ease;
+}
+
+.project-details-container .close-button:hover {
+  background: #2563EB;
+}
+
+.project-details-body {
+  padding: 1.25rem 2rem 1.5rem;
+  /* Fills whatever room the image (fixed above) didn't use, and scrolls on
+     its own if the description is long — min-height:0 is what lets a flex
+     child shrink below its content size instead of just growing the modal. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.project-details-category {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #2563EB;
+  margin-bottom: 0.35rem;
+}
+
+.project-details-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 0.5rem;
+}
+
+.project-details-desc {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+.project-details-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.project-details-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  border-radius: 2rem;
+  border: 1px solid #2563EB;
+  color: #2563EB;
+  background: rgba(37, 99, 235, 0.08);
+}
+
+[data-theme="dark"] .project-details-tag {
+  background: rgba(37, 99, 235, 0.16);
 }
 
 

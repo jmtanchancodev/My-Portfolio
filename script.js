@@ -296,6 +296,159 @@ function openCertImage(src) {
   overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); }, { once: true });
 }
+
+// Opens a project card's image full-size, with its category, title, expanded
+// description and tags below it (see .project-card-image--expandable above).
+// `images` is an array of the card's <img> elements (one for a single-image
+// card, every screenshot for a mini-carousel card like IoT Beacon) and
+// `startIndex` is which one was showing when the card was clicked — when
+// there's more than one, the modal keeps the same prev/next/dots slideshow.
+function openProjectDetails(card, images, startIndex = 0) {
+  if (!card || !images || !images.length) return;
+
+  const title = card.querySelector(".project-card-title")?.textContent.trim() || "";
+  const category = card.getAttribute("data-category") || "";
+  const tags = (card.getAttribute("data-tags") || "")
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const fullDesc =
+    card.querySelector(".project-card-full-desc")?.textContent.trim() ||
+    card.querySelector(".project-card-desc")?.textContent.trim() ||
+    "";
+
+  let current = ((startIndex % images.length) + images.length) % images.length;
+
+  const overlay = document.createElement("div");
+  overlay.classList.add("image-overlay", "project-details-overlay");
+  overlay.style.animation = "overlayFadeIn 220ms ease forwards";
+  document.body.appendChild(overlay);
+  document.body.style.overflow = "hidden";
+
+  const container = document.createElement("div");
+  container.classList.add("project-details-container");
+  overlay.appendChild(container);
+
+  const closeButton = document.createElement("span");
+  closeButton.innerHTML = "&times;";
+  closeButton.classList.add("close-button");
+  closeButton.setAttribute("role", "button");
+  closeButton.setAttribute("aria-label", "Close");
+  container.appendChild(closeButton);
+
+  const imageWrap = document.createElement("div");
+  imageWrap.classList.add("project-details-image");
+
+  const fullImage = document.createElement("img");
+  const setSlide = (index) => {
+    const src = images[index].getAttribute("data-full-image") || images[index].src;
+    fullImage.src = src;
+    fullImage.alt = images[index].alt || title;
+  };
+  setSlide(current);
+  imageWrap.appendChild(fullImage);
+
+  // Slideshow controls, only when the card has more than one screenshot —
+  // same look as the project-card mini-carousel these images came from.
+  let dots = [];
+  let goToSlide = null;
+  if (images.length > 1) {
+    const goTo = (index) => {
+      current = ((index % images.length) + images.length) % images.length;
+      fullImage.style.opacity = "0";
+      setTimeout(() => {
+        setSlide(current);
+        fullImage.style.opacity = "1";
+        dots.forEach((dot, i) => dot.classList.toggle("active", i === current));
+      }, 150);
+    };
+
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "mini-carousel-arrow mini-carousel-prev";
+    prevBtn.setAttribute("aria-label", "Previous screenshot");
+    prevBtn.innerHTML = "&#8249;";
+    prevBtn.addEventListener("click", (e) => { e.stopPropagation(); goTo(current - 1); });
+    imageWrap.appendChild(prevBtn);
+
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "mini-carousel-arrow mini-carousel-next";
+    nextBtn.setAttribute("aria-label", "Next screenshot");
+    nextBtn.innerHTML = "&#8250;";
+    nextBtn.addEventListener("click", (e) => { e.stopPropagation(); goTo(current + 1); });
+    imageWrap.appendChild(nextBtn);
+
+    const dotsWrap = document.createElement("div");
+    dotsWrap.className = "mini-carousel-dots";
+    images.forEach((_, i) => {
+      const dot = document.createElement("button");
+      dot.className = "mini-carousel-dot" + (i === current ? " active" : "");
+      dot.setAttribute("aria-label", `Show screenshot ${i + 1}`);
+      dot.addEventListener("click", (e) => { e.stopPropagation(); goTo(i); });
+      dotsWrap.appendChild(dot);
+      dots.push(dot);
+    });
+    imageWrap.appendChild(dotsWrap);
+
+    goToSlide = goTo;
+  }
+
+  container.appendChild(imageWrap);
+
+  const body = document.createElement("div");
+  body.classList.add("project-details-body");
+
+  if (category) {
+    const categoryEl = document.createElement("p");
+    categoryEl.classList.add("project-details-category");
+    categoryEl.textContent = category;
+    body.appendChild(categoryEl);
+  }
+
+  const titleEl = document.createElement("h3");
+  titleEl.classList.add("project-details-title");
+  titleEl.textContent = title;
+  body.appendChild(titleEl);
+
+  const descEl = document.createElement("p");
+  descEl.classList.add("project-details-desc");
+  descEl.textContent = fullDesc;
+  body.appendChild(descEl);
+
+  if (tags.length) {
+    const tagsWrap = document.createElement("div");
+    tagsWrap.classList.add("project-details-tags");
+    tags.forEach((tag) => {
+      const pill = document.createElement("span");
+      pill.classList.add("project-details-tag");
+      pill.textContent = tag;
+      tagsWrap.appendChild(pill);
+    });
+    body.appendChild(tagsWrap);
+  }
+
+  container.appendChild(body);
+
+  const close = () => {
+    overlay.style.animation = "overlayFadeOut 220ms ease forwards";
+    container.style.animation = "imageHide 200ms cubic-bezier(0.4, 0, 1, 1) forwards";
+    document.removeEventListener("keydown", keyHandler);
+    setTimeout(() => {
+      document.body.style.overflow = "";
+      overlay.remove();
+    }, 220);
+  };
+
+  closeButton.addEventListener("click", close);
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+
+  const keyHandler = (e) => {
+    if (e.key === "Escape") close();
+    if (goToSlide && e.key === "ArrowLeft") goToSlide(current - 1);
+    if (goToSlide && e.key === "ArrowRight") goToSlide(current + 1);
+  };
+  document.addEventListener("keydown", keyHandler);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   // ScrollReveal
   if (typeof ScrollReveal !== "undefined") {
@@ -493,12 +646,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     track.style.width = `${slides.length * 100}%`;
     slides.forEach((slide) => { slide.style.width = `${100 / slides.length}%`; });
+    // Tracks which screenshot is on screen, so a click on the card image
+    // (see openProjectDetails below) can open the modal with that exact image.
+    carousel.dataset.activeIndex = "0";
 
     slides.forEach((_, i) => {
       const dot = document.createElement("button");
       dot.className = "mini-carousel-dot" + (i === 0 ? " active" : "");
       dot.setAttribute("aria-label", `Show screenshot ${i + 1}`);
-      dot.addEventListener("click", () => goTo(i));
+      dot.addEventListener("click", (e) => { e.stopPropagation(); goTo(i); });
       dotsWrap?.appendChild(dot);
     });
 
@@ -508,10 +664,43 @@ document.addEventListener("DOMContentLoaded", () => {
       dotsWrap?.querySelectorAll(".mini-carousel-dot").forEach((dot, i) => {
         dot.classList.toggle("active", i === current);
       });
+      carousel.dataset.activeIndex = String(current);
     }
 
-    prevBtn?.addEventListener("click", () => goTo(current - 1));
-    nextBtn?.addEventListener("click", () => goTo(current + 1));
+    prevBtn?.addEventListener("click", (e) => { e.stopPropagation(); goTo(current - 1); });
+    nextBtn?.addEventListener("click", (e) => { e.stopPropagation(); goTo(current + 1); });
+  });
+
+  // Clickable project card images: open the bigger image + full project
+  // details (category, title, expanded description, tags) in a modal.
+  document.querySelectorAll(".project-card-image--expandable").forEach((imageEl) => {
+    const openFromEvent = (e) => {
+      if (e.target.closest(".mini-carousel-arrow, .mini-carousel-dot")) return;
+      const card = imageEl.closest(".project-card");
+      if (!card) return;
+
+      const track = imageEl.querySelector(".mini-carousel-track");
+      let images, startIndex;
+      if (track) {
+        // Carousel card (e.g. IoT Beacon): hand over every screenshot so the
+        // modal keeps the same slideshow, starting on whichever one was showing.
+        images = Array.from(track.querySelectorAll(".project-card-img"));
+        startIndex = parseInt(imageEl.dataset.activeIndex || "0", 10);
+      } else {
+        const singleImg = imageEl.querySelector(".project-card-img");
+        images = singleImg ? [singleImg] : [];
+        startIndex = 0;
+      }
+      if (images.length) openProjectDetails(card, images, startIndex);
+    };
+
+    imageEl.addEventListener("click", openFromEvent);
+    imageEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openFromEvent(e);
+      }
+    });
   });
 
   // "YOU ARE HERE" tracking on scroll, inside the menu overlay
