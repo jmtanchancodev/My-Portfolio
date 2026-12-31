@@ -1,6 +1,4 @@
-/* Poppins is loaded via <link rel="stylesheet"> in index.html's <head>
-   (next to JetBrains Mono) instead of @import, so it fetches in parallel
-   rather than blocking on this stylesheet first. */
+/* Poppins is loaded via <link> in index.html's <head>, not @import, so it fetches in parallel. */
 
 /* ══════════════════════════════════════════════
    CSS VARIABLES — LIGHT MODE (default)
@@ -121,9 +119,7 @@
 /* ══════════════════════════════════════════════
    SMOOTH THEME TRANSITION
 ══════════════════════════════════════════════ */
-/* Scoped to reduce transitions on toggle: icons and per-letter reveal
-   spans are excluded (no color of their own to crossfade), and box-shadow
-   is dropped since it's the most paint-expensive of the four properties. */
+/* Excludes icons and letter-reveal spans (no color to crossfade) and box-shadow (costliest to paint). */
 .theme-transitioning *:not(.letter-reveal-char):not(i),
 .theme-transitioning *:not(.letter-reveal-char):not(i)::before,
 .theme-transitioning *:not(.letter-reveal-char):not(i)::after {
@@ -224,9 +220,7 @@ nav {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #ffffff;
-  /* Equal top/bottom padding keeps the text visually centered against the
-     circular theme toggle beside it — the bottom half also leaves room
-     for the hover underline below. */
+  /* Keeps the text centered against the theme toggle; bottom half leaves room for the hover underline. */
   padding: 6px 0;
 }
 
@@ -312,9 +306,7 @@ nav {
   display: flex;
   align-items: baseline;
 
-  /* Fully clipped by the row's overflow:hidden, then rises into place.
-     The extra 1.5rem clears the row's own bottom padding so no sliver of
-     text is visible before the animation starts. */
+  /* Clipped by the row's overflow:hidden; the extra 1.5rem clears the row's own bottom padding. */
   transform: translateY(calc(100% + 1.5rem));
 }
 
@@ -591,10 +583,7 @@ article {
 }
 
 #profile .section__text__p2 {
-  /* Scales fluidly with the name above (clamp of the same shape, lower
-     ratio) so the name stays the clearly larger, dominant line at every
-     mobile width. Caps at 1.75rem, unchanged from before, once the name
-     itself caps at 2.25rem. */
+  /* Scales with the name above (same clamp shape, lower ratio); caps at 1.75rem. */
   font-size: clamp(1rem, calc(5.69vw - 0.169rem), 1.75rem);
   margin-bottom: 1rem;
 }
@@ -646,9 +635,7 @@ article {
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 
-/* Icon + label, centered. Icons are mobile-only (shown in the <=600px
-   breakpoint) — at the desktop/tablet fixed button width there isn't
-   room for an icon beside the text without wrapping it to two lines. */
+/* Icons are mobile-only (<=600px) — no room beside the text at the desktop button width. */
 #profile .btn {
   display: inline-flex;
   align-items: center;
@@ -658,10 +645,7 @@ article {
      section's pills (Poppins, 16px) instead of the browser's default. */
   font-family: "Poppins", sans-serif;
   font-size: 1rem;
-  /* The shared .btn width (8rem) was sized for the old, smaller browser-
-     default font and is too narrow for 16px Poppins on one line — size to
-     content instead, like the Contact section's pills. Reset to 100% on
-     mobile (mediaqueries.css), matching the existing .btn override there. */
+  /* Sized to content, not the old fixed 8rem (too narrow for 16px Poppins); full width on mobile. */
   width: auto;
   white-space: nowrap;
   /* Match the Contact pills' padding too — more horizontal room, slightly
@@ -763,10 +747,7 @@ article {
   flex-shrink: 0;
 }
 
-/* Equal-height spacers above and below the button center it in
-   whatever leftover space sits below the photo. A min-height keeps a
-   little breathing room above the button even on a shorter text
-   column, instead of letting it collapse to zero. */
+/* Equal spacers center the button below the photo; min-height keeps some breathing room. */
 .about-photo-spacer {
   flex: 1 1 auto;
   min-height: 2.5rem;
@@ -1383,8 +1364,7 @@ article {
   translate: 0 0;
 }
 
-/* Dark mode: match the Skills/Principles grid card surface, not the generic
-   --card-bg used elsewhere, so Projects reads consistently with Skills. */
+/* Dark mode: matches the Skills/Principles card surface for visual consistency. */
 [data-theme="dark"] .project-card {
   background: #0F162E;
   border-color: rgba(59, 130, 246, 0.18);
@@ -1415,9 +1395,7 @@ article {
   display: block;
 }
 
-/* Clickable project image: opens the project details modal. No hover/focus
-   color change on the image itself — the whole card's border (above) is
-   the only hover feedback. */
+/* Opens the project details modal; the card border above is the only hover feedback. */
 .project-card-image--expandable {
   cursor: pointer;
 }
@@ -1460,13 +1438,10 @@ article {
 
 .project-card-btn-icon {
   margin-left: 0.5rem;
-  font-size: 0.85em;
+  width: 0.95em;
+  height: 0.95em;
+  vertical-align: -0.1em;
   display: inline-block;
-  transition: transform 250ms ease;
-}
-
-.project-card-btn:hover .project-card-btn-icon {
-  transform: translateX(4px);
 }
 
 .project-card-btn:disabled,
@@ -1478,10 +1453,7 @@ article {
 }
 
 /* ── IoT Beacon mini-carousel (screenshot slideshow in place of a single image) ── */
-/* Card stays the same 16:10 size as every other project card. The screenshots
-   themselves are tall phone-app captures though, so object-fit:contain (set
-   below) keeps each one whole and centered — smaller inside the wide frame,
-   letterboxed on a neutral backdrop — instead of being cropped to fill it. */
+/* Card stays 16:10; object-fit:contain keeps tall phone screenshots whole and letterboxed. */
 .project-card-carousel {
   position: relative;
   background: var(--bg-secondary);
@@ -1641,10 +1613,7 @@ article {
   overflow-y: auto;
 }
 
-/* Blur + darken what's behind the modal so the page underneath (e.g. the
-   project card's own short description) never shows through legibly.
-   Compound selector (not just .project-details-overlay) so this reliably
-   wins over the later, more generic .image-overlay background rule. */
+/* Blurs/darkens the modal background; compound selector so it wins over .image-overlay. */
 .project-details-overlay.image-overlay {
   background: rgba(0, 0, 0, 0.92);
   backdrop-filter: blur(10px);
@@ -1662,9 +1631,7 @@ article {
   overflow: hidden;
   position: relative;
   margin: auto;
-  /* Image on top (its natural size), text body fills what's left and
-     scrolls on its own if it's taller than the room remaining — so a long
-     description never crops or scrolls the image itself. */
+  /* Image stays fixed size; body fills the rest and scrolls independently. */
   display: flex;
   flex-direction: column;
   animation: imageReveal 300ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both;
@@ -1674,39 +1641,26 @@ article {
 .project-details-image {
   width: 100%;
   flex-shrink: 0;
-  /* Guards the slideshow arrows/dots (see mini-carousel-* below) from
-     crowding into each other if an image ever fails to load and has no
-     intrinsic size to size this box from. */
+  /* Guards the slideshow arrows/dots if an image fails to load. */
   min-height: 160px;
   overflow: hidden;
   border-radius: 1.5rem 1.5rem 0 0;
   position: relative;
-  /* Flex centering (not text-align + inline-block) so there's no stray gap
-     below the image from inline-block's line-height/baseline spacing — and
-     if min-height above ever does add extra room, it's split evenly above
-     and below instead of only appearing underneath. */
+  /* Flex centering avoids the stray gap inline-block leaves below an image. */
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Letterbox background for the rare image whose shape still doesn't fill
-     the box exactly (e.g. a portrait phone screenshot), same treatment as
-     the certificate image elsewhere. */
+  /* Letterboxes images that don't fill the box, same as the certificate image. */
   background: var(--cert-img-bg);
 }
 
-/* Multi-screenshot (carousel) projects: tall portrait phone screenshots get
-   a fixed, bounded box instead of sizing by their own aspect ratio — same
-   idea the project card itself already uses, just a bit larger since this
-   is the enlarged view. Keeps the full screenshot visible (letterboxed),
-   just capped so it can't crowd out the description below it. */
+/* Multi-screenshot projects use a fixed box instead of natural aspect ratio, so tall screenshots don't crowd out the description. */
 .project-details-image.project-details-image--gallery {
   aspect-ratio: 3 / 2;
   min-height: 0;
 }
 
-/* Compound selector (not just .project-details-image--gallery img) so this
-   reliably wins over the base .project-details-image img rule below,
-   regardless of source order. */
+/* Compound selector so this reliably wins over the base rule below. */
 .project-details-image.project-details-image--gallery img {
   width: 100%;
   height: 100%;
@@ -1714,13 +1668,7 @@ article {
 }
 
 .project-details-image img {
-  /* width:auto + max-width (not width:100%) is what lets the browser size
-     the image from its own aspect ratio: a normal landscape screenshot
-     fills the full width edge to edge with no side gaps, and height just
-     follows proportionally — no cropping, no letterboxing. max-height is
-     just a safety net against an unusually tall image eating the whole
-     modal; a long description below still gets its own scroll (below).
-     (Overridden above for --gallery, the multi-screenshot carousel case.) */
+  /* width/height:auto sizes by aspect ratio so a landscape screenshot fills edge to edge; max-height guards against an unusually tall image. Overridden for --gallery. */
   display: block;
   width: auto;
   height: auto;
@@ -1734,8 +1682,7 @@ article {
   right: 1rem;
   width: 2.25rem;
   height: 2.25rem;
-  /* Above .project-details-image (also positioned, for its slideshow arrows)
-     so the close button stays clickable instead of the image eating the click. */
+  /* Stays above the image so it's clickable, not the image's own click target. */
   z-index: 3;
   border-radius: 50%;
   background: rgba(17, 24, 39, 0.65);
@@ -1754,9 +1701,7 @@ article {
 
 .project-details-body {
   padding: 1.25rem 2rem 1.5rem;
-  /* Fills whatever room the image (fixed above) didn't use, and scrolls on
-     its own if the description is long — min-height:0 is what lets a flex
-     child shrink below its content size instead of just growing the modal. */
+  /* Fills remaining space and scrolls if the description is long. */
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1989,9 +1934,7 @@ article {
   outline: none;
 }
 
-/* Email pill now wraps two actions: the mailto: link (icon + address) and a
-   copy-to-clipboard fallback button, since mailto: silently does nothing on
-   a visitor's browser/OS with no default mail app configured. */
+/* Pairs the mailto: link with a copy-to-clipboard fallback for when no mail app is set up. */
 .email-mailto-link {
   display: inline-flex;
   align-items: center;
@@ -2004,9 +1947,7 @@ article {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Fixed hit area — doesn't rely on the icon font/glyph for its box size,
-     so it stays a real, clickable target even if the icon font is slow or
-     fails to load. */
+  /* Fixed hit area so it stays clickable even if the icon font fails to load. */
   width: 1.6rem;
   height: 1.6rem;
   flex-shrink: 0;
@@ -2134,13 +2075,7 @@ article {
   border: 1px solid #D1D5DB;
 }
 
-/* ── Carousel layout ───────────────────────────
-   carousel-inner   → full-width block
-   carousel-nav     → flex row: [arrow] [viewport] [arrow]
-   carousel-viewport→ overflow:hidden, grows to fill nav
-   carousel-track   → flex row of all slides, translated
-   carousel-slide   → sized by JS via --slide-width
-─────────────────────────────────────────────── */
+/* carousel-nav: flex row of arrow, viewport, arrow. carousel-track holds the slides and translates. */
 
 .carousel-inner {
   width: 100%;
@@ -2617,11 +2552,7 @@ article {
    CAROUSEL ARROW BUTTONS
 ══════════════════════════════════════════════ */
 
-/* ── Carousel arrow buttons ───────────────────
-   Arrows are flex siblings of the viewport,
-   so they naturally sit beside it — no absolute
-   positioning needed for left/right placement.
-─────────────────────────────────────────────── */
+/* Arrows are flex siblings of the viewport, not absolutely positioned. */
 
 .carousel-arrow {
   flex-shrink: 0;
@@ -3385,10 +3316,7 @@ section#projects {
   }
 }
 
-/* ══════════════════════════════════════════════
-   LIGHT MODE ONLY: gradient ring on skill pills
-   (dark mode keeps its own blue border and glow)
-══════════════════════════════════════════════ */
+/* Light mode only: gradient ring on skill pills (dark mode keeps its own border/glow). */
 
 html:not([data-theme="dark"]) #skills .skill-oval {
   border: 2px solid transparent;
@@ -3403,10 +3331,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   box-shadow: 0 14px 36px rgba(37, 99, 235, 0.30);
 }
 
-/* ══════════════════════════════════════════════
-   DARK MODE ONLY: About Me containers
-   Base #0F162E, soft blue border, hover #2E3340 with lift
-══════════════════════════════════════════════ */
+/* Dark mode only: About Me containers — base #0F162E, blue border, hover lift. */
 
 [data-theme="dark"] #about .details-container,
 [data-theme="dark"] #about .timeline-v2-card {
@@ -3436,10 +3361,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 
-/* ══════════════════════════════════════════════
-   DARK MODE ONLY: thin light line under the nav
-   (box-shadow so the nav height does not change)
-══════════════════════════════════════════════ */
+/* Dark mode only: thin line under the nav, via box-shadow so nav height doesn't change. */
 
 [data-theme="dark"] #main-nav {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -3487,9 +3409,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   cursor: default;
   position: relative;
   z-index: 0;
-  /* Leaving is slow (600ms); entering is set on :hover (300ms). Uses
-     opacity/translate, not transform (owned by the hover lift). --i (set
-     in script.js) staggers the delay row by row. */
+  /* Slow leave (600ms), fast enter on hover (300ms); --i staggers rows (set in script.js). */
   opacity: 0;
   translate: -24px 0;
   transition:
@@ -3535,8 +3455,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   border-bottom-color: transparent;
 }
 
-/* Hover: the whole cell lifts 4px (over the line above it), takes a flat
-   warm tint, and shows a thick bar along its bottom. Square corners, no shadow. */
+/* Hover: cell lifts 4px, warm tint, thick bottom bar. Square corners, no shadow. */
 .skill-cell:hover {
   z-index: 2;
   transform: translateY(-4px);
@@ -3572,9 +3491,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   transition: filter 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Font Awesome brand icons (WordPress, Elementor) stand in for a logo
-   image here, so they need centering + a font-size instead of the
-   img-sizing above; grayscale/hover behavior is inherited as-is. */
+/* Font Awesome brand icons stand in for a logo image; centered with a font-size. */
 .skill-cell-icon-brand {
   display: flex;
   align-items: center;
@@ -3704,9 +3621,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 ══════════════════════════════════════════════ */
 
 .skills-process {
-  /* Matches #about > *'s box formula so insets line up with the
-     accordion; reapplied here since #skills overrides max-width for the
-     full-bleed grid above. */
+  /* Matches #about > *'s inset formula; reapplied since #skills overrides max-width. */
   width: 100%;
   max-width: 1300px;
   margin: 4rem auto 0;
@@ -3715,9 +3630,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   box-sizing: border-box;
 }
 
-/* Bordered frame, same treatment as .skills-grid-wrap / .principles-grid-wrap,
-   so Process reads as its own complete block with real visual weight
-   instead of thin, borderless text floating between two framed grids. */
+/* Same bordered-frame treatment as the skills/principles grids. */
 .process-list {
   border: 1px solid var(--card-border);
   border-radius: 1.25rem;
@@ -3725,10 +3638,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   padding: 0.5rem 2rem;
 }
 
-/* Left group (num + title) and the description sit at opposite ends of
-   the row, same as the accordion rows in About (num + icon + title hug
-   the left edge, the toggle hugs the right) instead of being packed
-   together with a small gap. */
+/* Num+title and description sit at opposite ends, like the About accordion rows. */
 .process-row {
   display: flex;
   align-items: baseline;
@@ -3780,9 +3690,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 ══════════════════════════════════════════════ */
 
 .skills-principles {
-  /* Same box formula as .skills-process (and #about > *, which the
-     accordion list relies on) so all three land on the identical
-     left/right inset. */
+  /* Same inset formula as .skills-process and #about > *. */
   width: 100%;
   max-width: 1300px;
   margin: 4rem auto 0;
@@ -3791,9 +3699,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   box-sizing: border-box;
 }
 
-/* Same continuous-frame treatment as .skills-grid-wrap / .skills-grid:
-   one bordered card around the whole grid, cells divided by internal
-   lines instead of each being its own separate rounded card. */
+/* Same bordered-frame treatment as .skills-grid-wrap: one frame, internal divider lines. */
 .principles-grid-wrap {
   width: 100%;
   border: 1px solid var(--card-border);
@@ -3815,10 +3721,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   cursor: default;
   position: relative;
   z-index: 0;
-  /* Same hover/leave timing split as .skill-cell: slow return (600ms),
-     fast entrance on :hover (300ms, set below). Scroll-reveal entrance
-     uses opacity/translate (not transform) so it never fights the hover
-     lift. --i is set per card in script.js. */
+  /* Same hover timing split as .skill-cell; --i set per card in script.js. */
   opacity: 0;
   translate: -24px 0;
   transition:
@@ -3928,8 +3831,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   background-color: rgba(59, 130, 246, 0.30);
 }
 
-/* Dark mode: titles default to off-white rather than heading-blue, which
-   otherwise reads as already "active"; Principle titles turn blue on hover. */
+/* Dark mode: titles default off-white, not heading-blue, so hover reads as the active state. */
 [data-theme="dark"] .process-title,
 [data-theme="dark"] .principle-title {
   color: var(--text-sub);
@@ -4047,9 +3949,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 
-/* ══════════════════════════════════════════════
-   NAV: frosted glass (92% solid in light mode + 12px blur)
-══════════════════════════════════════════════ */
+/* Nav: frosted glass (92% solid light mode + 12px blur). */
 
 :root {
   --nav-bg-glass: rgba(10, 41, 128, 0.92);
@@ -4098,12 +3998,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   border-left-color: #3b82f6;
 }
 
-/* ══════════════════════════════════════════════
-   ABOUT ME — DECORATIVE PHOTO FRAME
-   (background glow + layered card-stack effect,
-   fills the space below the photo now that the
-   right column runs taller than it)
-══════════════════════════════════════════════ */
+/* About Me: decorative photo frame — glow + card-stack effect, fills space below the photo. */
 
 .about-photo-wrap {
   position: relative;
@@ -4151,9 +4046,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
 }
 
-/* ══════════════════════════════════════════════
-   ABOUT — EDUCATION / CAREER PATH (replaces about-stats)
-══════════════════════════════════════════════ */
+/* About — Education / Career Path (replaces about-stats). */
 
 .about-edu-career {
   display: flex;
@@ -4281,9 +4174,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   white-space: nowrap;
 }
 
-/* Letter-by-letter reveal for the Education / Career Path text — each
-   character slides in from the left in sequence, matching the Expertise
-   accordion's left-to-right entrance but at the character level. */
+/* Letter-by-letter reveal for Education/Career Path, left to right. */
 .letter-reveal-char {
   display: inline-block;
   opacity: 0;
@@ -4403,9 +4294,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   content: "\2212";
 }
 
-/* Hover and open both use the same muted navy (the site's own heading
-   color, var(--text-heading)) instead of a bright/saturated blue — a
-   quieter accent that still reads clearly as "active" without glowing. */
+/* Hover/open use the site's heading color, not a bright blue — a quieter accent. */
 .accordion-row:hover .accordion-title,
 .accordion-row.is-open .accordion-title {
   color: var(--text-heading);
@@ -4427,9 +4316,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   color: var(--text-heading);
 }
 
-/* Dark mode only: headline, Career Path items, and the Cum Laude badge
-   read as off-white instead of heading-blue, so the blue stays reserved
-   for section titles/accents rather than showing up on every line. */
+/* Dark mode: headline, Career Path items, and the Cum Laude badge read off-white. */
 [data-theme="dark"] .about-headline,
 [data-theme="dark"] .about-edu-career-list li {
   color: var(--text-sub);
@@ -4498,9 +4385,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
 }
 
 /* ── Letter-wave reveal for accordion row titles ── */
-/* Keeps a word's letters together on one line instead of breaking
-   mid-word. Shared by accordion and Process titles (setUpLetterWave in
-   script.js). */
+/* Keeps a word's letters together; shared by accordion and Process titles. */
 .letter-word {
   white-space: nowrap;
 }
@@ -4553,9 +4438,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   }
 }
 
-/* ══════════════════════════════════════════════
-   NAV LOGO: LOGO2 in light mode, LOGO3 in dark mode
-══════════════════════════════════════════════ */
+/* Nav logo: LOGO2 in light mode, LOGO3 in dark mode. */
 
 .logo {
   display: flex;
@@ -4585,12 +4468,7 @@ html:not([data-theme="dark"]) #skills .skill-card:hover .skill-oval {
   display: block;
 }
 
-/* ══════════════════════════════════════════════
-   HERO TEXT — DIAGONAL CLIP REVEAL (bottom-up, left-leading)
-   Each line starts fully hidden and reveals via a moving clip-path
-   boundary, growing upward with the left side leading — letters
-   themselves never move, tilt, or fade.
-══════════════════════════════════════════════ */
+/* Hero text: diagonal clip-path reveal, bottom-up, left-leading. */
 
 #profile .hero-line {
   --line-delay: 0ms;
@@ -4661,9 +4539,7 @@ html:not([data-theme="dark"]) .logo {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* Dark mode: same size container (same padding + border-radius) as light
-   mode. Solid dark navy fill with a blue border so it reads as the logo
-   mark's own box rather than just more nav-bar background. */
+/* Dark mode: same size as light mode, solid navy fill with a blue border. */
 [data-theme="dark"] .logo {
   background: #0F162E;
   padding: 4px 8px;

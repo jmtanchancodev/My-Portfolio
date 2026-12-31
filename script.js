@@ -1,9 +1,4 @@
-// ══════════════════════════════════════════════
-// SCROLL POSITION ON RELOAD
-// ══════════════════════════════════════════════
-// Saves scroll position for restoration on reload. The actual restore runs
-// separately in the inline script at the end of index.html's <body> (before
-// this deferred file even loads). Key/threshold must match that script.
+// Scroll position on reload — restored by the inline script in index.html before this file loads; key/threshold must match.
 const RELOAD_SCROLL_KEY = "reloadScrollY";
 
 const saveScrollPosition = () => {
@@ -25,11 +20,7 @@ window.addEventListener(
 );
 window.addEventListener("pagehide", saveScrollPosition);
 
-// ══════════════════════════════════════════════
-// SMOOTH SCROLL (nav-link clicks only)
-// ══════════════════════════════════════════════
-// CSS scroll-behavior stays "auto" globally; smooth scroll is requested
-// per-call here so it only applies to user-initiated nav clicks.
+// Smooth scroll for nav-link clicks only; CSS scroll-behavior stays "auto" globally.
 const prefersReducedMotion = () =>
   window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -95,9 +86,7 @@ const smoothScrollTo = (target) => {
 
 
 
-// FULL-SCREEN MENU OVERLAY
-// Scrolling is blocked via wheel/touchmove listeners rather than
-// position:fixed, so the native scrollbar is never hidden or shifted.
+// Full-screen menu overlay: scroll is locked via wheel/touchmove listeners, not position:fixed.
 function preventScroll(e) {
   e.preventDefault();
 }
@@ -297,12 +286,8 @@ function openCertImage(src) {
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); }, { once: true });
 }
 
-// Opens a project card's image full-size, with its category, title, expanded
-// description and tags below it (see .project-card-image--expandable above).
-// `images` is an array of the card's <img> elements (one for a single-image
-// card, every screenshot for a mini-carousel card like IoT Beacon) and
-// `startIndex` is which one was showing when the card was clicked — when
-// there's more than one, the modal keeps the same prev/next/dots slideshow.
+// Opens a project's image full-size with its category/title/description/tags.
+// `images`: every screenshot for the card; `startIndex`: which one was active.
 function openProjectDetails(card, images, startIndex = 0) {
   if (!card || !images || !images.length) return;
 
@@ -338,12 +323,8 @@ function openProjectDetails(card, images, startIndex = 0) {
 
   const imageWrap = document.createElement("div");
   imageWrap.classList.add("project-details-image");
-  // Multi-screenshot projects (currently only IoT Beacon) use tall portrait
-  // phone screenshots. Letting those size by their own aspect ratio (like a
-  // single landscape screenshot does) makes the image balloon to ~70% of
-  // the viewport height on mobile, crowding out the description below. This
-  // modifier caps the image to a fixed, bounded box instead (same idea the
-  // project card itself already uses for these screenshots).
+  // Multi-screenshot projects get a fixed image box instead of sizing by aspect ratio,
+  // so tall screenshots don't crowd out the description below.
   if (images.length > 1) imageWrap.classList.add("project-details-image--gallery");
 
   const fullImage = document.createElement("img");
@@ -355,8 +336,7 @@ function openProjectDetails(card, images, startIndex = 0) {
   setSlide(current);
   imageWrap.appendChild(fullImage);
 
-  // Slideshow controls, only when the card has more than one screenshot —
-  // same look as the project-card mini-carousel these images came from.
+  // Slideshow controls, shown only when the card has more than one screenshot.
   let dots = [];
   let goToSlide = null;
   if (images.length > 1) {
@@ -469,8 +449,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     sr.reveal(".section__text__p1, .title", { interval: 100 });
 
-    // About Me: photo slides in from the left; headline and intro paragraph
-    // fade up from below, one after another.
+    // About Me: photo slides in from the left; headline and intro fade up after.
     const smoothEase = "cubic-bezier(0.25, 0.46, 0.45, 0.94)";
     sr.reveal(".about-photo-column", {
       origin: "left",
@@ -488,8 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // About Me: reveal the callout as it scrolls in
     sr.reveal(".about-callout", { distance: "30px" });
 
-    // Expertise / Education accordion rows — reveal each list's header once,
-    // then stagger the rows in underneath it
+    // Expertise/Education accordion: reveal the header, then stagger the rows in.
     sr.reveal(".accordion-list-header", { distance: "20px" });
     sr.reveal(".accordion-row", {
       interval: 80,
@@ -499,19 +477,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Education / Career Path — letter-by-letter reveal, left to right, using
-  // a plain IntersectionObserver (not ScrollReveal). Scoped to short text
-  // only (labels, badge, career-path items); the title/subtitle get a
-  // plain CSS fade-up instead — see .about-edu-career-title in style.css.
+  // Education/Career Path: letter-by-letter reveal via IntersectionObserver (not ScrollReveal), short text only.
   (function setupEduCareerLetterReveal() {
     const cols = document.querySelectorAll(".about-edu-career-col");
     if (!cols.length) return;
 
-    // Splits each direct text node under el into per-letter spans, leaving
-    // existing child elements (e.g. the "01" number badge) untouched.
-    // Letters are grouped per word (.letter-reveal-word, white-space:
-    // nowrap) so line wraps only happen at real spaces, not mid-word. The
-    // original text is set as an aria-label for screen readers.
+    // Splits each text node into per-letter spans (child elements like the number badge are left untouched);
+    // grouped per word so wraps land on spaces. Original text kept as aria-label.
     const splitIntoLetters = (el, startIndex) => {
       let i = startIndex;
       if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", el.textContent);
@@ -544,8 +516,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     cols.forEach((col) => {
       let i = 0;
-      // Label + badge, or label + each career-path list item, whichever
-      // are present. Title/subtitle are deliberately excluded.
+      // Label + badge, or label + list items only; title/subtitle excluded.
       const targets = col.querySelectorAll(
         ".about-edu-career-label, .about-edu-badge, .about-edu-career-list li"
       );
@@ -553,8 +524,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const reveal = (col) => {
-      // will-change is applied just before the transition starts and
-      // removed once each letter finishes, rather than left on permanently.
+      // will-change is set just before the transition starts and cleared once it ends.
       const chars = col.querySelectorAll(".letter-reveal-char");
       chars.forEach((el) => {
         el.style.willChange = "opacity, transform";
@@ -586,12 +556,8 @@ document.addEventListener("DOMContentLoaded", () => {
     cols.forEach((col) => colObserver.observe(col));
   })();
 
-  // Grid cell reveal: fades + slides each cell in left-to-right (row by
-  // row, in DOM order) once its grid scrolls into view. Plain
-  // IntersectionObserver, not ScrollReveal, so no inline styles land on
-  // the cells and conflict with their own hover lift.
-  // perCard: true watches each cell individually instead of the wrapper,
-  // so a multi-row grid reveals row by row as the user scrolls to each row.
+  // Grid cell reveal: fades/slides cells in left-to-right via IntersectionObserver (not ScrollReveal),
+  // so it doesn't conflict with hover styles. perCard reveals row by row.
   const revealGridCells = (wrapSelector, cellSelector, { perCard = false } = {}) => {
     const wrap = document.querySelector(wrapSelector);
     const cells = document.querySelectorAll(cellSelector);
@@ -653,8 +619,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     track.style.width = `${slides.length * 100}%`;
     slides.forEach((slide) => { slide.style.width = `${100 / slides.length}%`; });
-    // Tracks which screenshot is on screen, so a click on the card image
-    // (see openProjectDetails below) can open the modal with that exact image.
+    // Tracks the active screenshot so opening the modal starts on the same image.
     carousel.dataset.activeIndex = "0";
 
     slides.forEach((_, i) => {
@@ -678,8 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
     nextBtn?.addEventListener("click", (e) => { e.stopPropagation(); goTo(current + 1); });
   });
 
-  // Clickable project card images: open the bigger image + full project
-  // details (category, title, expanded description, tags) in a modal.
+  // Clickable project images open the full details modal.
   document.querySelectorAll(".project-card-image--expandable").forEach((imageEl) => {
     const openFromEvent = (e) => {
       if (e.target.closest(".mini-carousel-arrow, .mini-carousel-dot")) return;
@@ -689,8 +653,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const track = imageEl.querySelector(".mini-carousel-track");
       let images, startIndex;
       if (track) {
-        // Carousel card (e.g. IoT Beacon): hand over every screenshot so the
-        // modal keeps the same slideshow, starting on whichever one was showing.
+        // Carousel cards hand over every screenshot so the modal keeps the same slideshow.
         images = Array.from(track.querySelectorAll(".project-card-img"));
         startIndex = parseInt(imageEl.dataset.activeIndex || "0", 10);
       } else {
@@ -737,8 +700,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // "Send a Message" is a mailto link, not a scroll target, so it's left
-  // out of allMenuLinks and just closes the overlay.
+  // "Send a Message" is a mailto link, not a scroll target — just closes the overlay.
   const menuSendMessage = document.getElementById("menu-send-message");
   if (menuSendMessage) {
     menuSendMessage.addEventListener("click", () => {
@@ -755,8 +717,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const navHeight = parseInt(getComputedStyle(document.documentElement)
       .getPropertyValue('--nav-height')) || 100;
 
-    // Find the section whose top edge is closest to (but not below) the
-    // trigger point — 30% down from the top of the viewport.
+    // Finds the section whose top is closest to (but not past) 30% down the viewport.
     const triggerY = window.scrollY + navHeight + window.innerHeight * 0.15;
 
     let active = sectionList[0];
@@ -770,8 +731,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.addEventListener("scroll", updateActiveFromScroll, { passive: true });
 
-  // Also keep a minimal IntersectionObserver to handle the manualTargetId
-  // (nav click) case — clears the lock once we reach the clicked section
+  // Also tracks the clicked-nav-link section via IntersectionObserver, clearing the lock once reached.
   const observer = new IntersectionObserver(
     (entries) => {
       if (!manualTargetId) return;
@@ -791,18 +751,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // Run once on load to set correct initial state
   updateActiveFromScroll();
 
-  // Trust the URL hash only on a fresh arrival (e.g. yoursite.com/#projects),
-  // not on a reload where a saved position was already restored above —
-  // otherwise a stale hash would override the correct "you are here" state.
+  // Trusts the URL hash only on a fresh arrival, not after a restored scroll position.
   const currentHash = window.location.hash.replace("#", "");
   if (currentHash && !window.__scrollWasRestored) {
     setActive(currentHash);
   }
 });
 
-// ══════════════════════════════════════════════
-// CAROUSEL — auto-play + arrows + dots
-// ══════════════════════════════════════════════
+// Carousel — autoplay, arrows, dots
 document.addEventListener("DOMContentLoaded", () => {
   const SLIDE_INTERVAL = 3500;
   const GAP_PX        = 24;   // matches CSS gap: 1.5rem at 16px base
@@ -846,8 +802,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return sw;
     }
 
-    // Build dots based on reachable positions (total - visibleCount + 1)
-    // Called on init and on resize so dot count stays correct
+    // Dot count is based on reachable positions; rebuilt on init and resize.
     function buildDots() {
       dotsWrap.innerHTML = "";
       const maxStep = Math.max(0, total - visibleCount());
@@ -867,9 +822,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (btnRight) btnRight.style.display = show ? "flex" : "none";
     }
 
-    // View/Description buttons stay visually in place while images slide,
-    // by shifting each button box the opposite amount of the track, then
-    // clearing the shift once the slide settles.
+    // Keeps view/description buttons visually still while the track slides, by counter-shifting them.
     const btnBoxes = Array.from(track.querySelectorAll(".btn-container"));
     const BTN_EASE = "transform 600ms cubic-bezier(0.4, 0, 0.2, 1)";
     let settledOffset = 0;
@@ -969,9 +922,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// ══════════════════════════════════════════════
-// SECTION BACKGROUND — interactive particle network
-// ══════════════════════════════════════════════
+// Section background — interactive particle network
 function initNetworkBackground(hero, canvas, density = 1) {
   if (!hero || !canvas) return;
 
@@ -1205,12 +1156,8 @@ document.addEventListener("DOMContentLoaded", () => {
     0.7
   );
 });
-// ══════════════════════════════════════════════
-// EXPERTISE / EDUCATION — ACCORDION ROWS
-// Hover-to-expand with a mouse, tap-to-toggle on touch. Only one row stays
-// open per list. Height is measured in JS so the expand/collapse
-// transition animates smoothly across browsers.
-// ══════════════════════════════════════════════
+// Expertise/Education accordion: hover to expand (mouse), tap to toggle (touch); only one row open at a time.
+// Height is measured in JS for a smooth transition.
 document.addEventListener("DOMContentLoaded", () => {
   const supportsHover = window.matchMedia
     ? window.matchMedia("(hover: hover) and (pointer: fine)").matches
@@ -1250,8 +1197,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     rows.forEach((row) => {
       if (supportsHover) {
-        // Small grace delay before collapsing so quickly moving the
-        // cursor across row boundaries doesn't cause a flicker.
+        // Small delay before collapsing, so moving the cursor across rows doesn't flicker.
         row.addEventListener("mouseenter", () => {
           clearTimeout(closeTimer);
           openRow(row);
@@ -1284,8 +1230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    // Keep the open row's measured height correct if the viewport is
-    // resized (text can reflow to more/fewer lines at different widths).
+    // Re-measures the open row's height on resize (text can reflow at new widths).
     window.addEventListener("resize", () => {
       const openRowEl = rows.find((r) => r.classList.contains("is-open"));
       if (openRowEl) setHeight(openRowEl, true);
@@ -1293,11 +1238,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// ══════════════════════════════════════════════
-// HERO — WHOLE-LINE RISE + BUTTON/SOCIALS FADE-IN
-// Each hero line rises in on page load, one after another; the buttons
-// fade in once the text settles, then the social icons right after.
-// ══════════════════════════════════════════════
+// Hero: lines rise in on load, then buttons fade in, then the social icons.
 document.addEventListener("DOMContentLoaded", () => {
   const lines = document.querySelectorAll("#profile .hero-line");
   const heroBtnContainer = document.querySelector("#profile .btn-container");
@@ -1340,8 +1281,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // Trigger on the next frame so the browser registers the starting
-  // (opacity: 0 / translate) state before switching to "in-view".
+  // Triggers on the next frame so the start state registers before switching to in-view.
   requestAnimationFrame(() => {
     lines.forEach((line) => line.classList.add("in-view"));
     if (heroBtnContainer) heroBtnContainer.classList.add("in-view");
@@ -1349,12 +1289,8 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
-// ══════════════════════════════════════════════
-// TITLE LETTER-WAVE REVEAL
-// Splits each title into per-letter spans and reveals them in a
-// left-to-right wave the first time its row scrolls into view. Shared by
-// the Expertise/Education accordion rows and the Process rows.
-// ══════════════════════════════════════════════
+// Title letter-wave reveal: splits a title into per-letter spans, revealed left to right.
+// Shared by the accordion and Process rows.
 document.addEventListener("DOMContentLoaded", () => {
   const setUpLetterWave = (titleSelector, rowSelector) => {
     const titles = document.querySelectorAll(titleSelector);
@@ -1364,8 +1300,7 @@ document.addEventListener("DOMContentLoaded", () => {
       title.textContent = "";
       title.setAttribute("aria-label", text);
 
-      // Letters are grouped per word (.letter-word, white-space: nowrap)
-      // so line wraps only happen at real spaces, not mid-word.
+      // Letters grouped per word so wraps land on spaces, not mid-word.
       let letterIndex = 0;
       text.split(" ").forEach((word, wi, words) => {
         if (word) {
@@ -1414,9 +1349,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setUpLetterWave(".process-title", ".process-row");
 });
 
-// Copy-email fallback: mailto: links do nothing if the visitor's browser/OS
-// has no default mail app registered, so give them a way to just copy the
-// address instead.
+// Copy-email fallback, for when the visitor has no default mail app set up.
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll(".copy-email-btn").forEach((btn) => {
     const email = btn.dataset.email;

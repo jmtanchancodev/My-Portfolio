@@ -562,9 +562,7 @@
     max-width: 480px;
   }
 
-  /* No room beside the badge on mobile — drop to its own full-width row
-     instead of hiding it. Font-size is tuned further down at the 375px
-     and 320px breakpoints, which come earlier in the file. */
+  /* Drops to its own full-width row on mobile; font-size tuned further at the 375/320px breakpoints. */
   .cert-company-inline {
     flex-basis: 100%;
     margin-left: 0;
@@ -587,9 +585,7 @@
   }
 
   .recognition-section {
-    /* More top room than the 1rem default (style.css), matching the
-     * breathing room other section headers get, so it doesn't end up
-     * pinched against the nav mid-scroll. */
+    /* Extra top room so the header doesn't pinch against the nav mid-scroll. */
     margin-top: 4rem;
     padding: 0 1rem;
   }
@@ -637,10 +633,7 @@
 }
 
 
-/* ══════════════════════════════════════════════
-   FIX 3: COMMON PHONE RANGE (390px – 430px)
-   Targets iPhone 14, Pixel 7, Galaxy S series
-══════════════════════════════════════════════ */
+/* Fix 3: common phone widths (390–430px) — iPhone 14, Pixel 7, Galaxy S. */
 @media screen and (min-width: 376px) and (max-width: 430px) {
 
   .skill-oval {
@@ -671,10 +664,7 @@
 }
 
 
-/* ══════════════════════════════════════════════
-   FIX 11: LANDSCAPE MOBILE
-   Phones in landscape (e.g. iPhone SE, Pixel)
-══════════════════════════════════════════════ */
+/* Fix 11: landscape mobile phones. */
 @media screen and (orientation: landscape) and (max-height: 500px) {
 
   #profile {
@@ -846,9 +836,7 @@
     border-bottom-color: rgba(59, 130, 246, 0.18);
   }
 }
-/* ══════════════════════════════════════════════
-   ABOUT ME — REDESIGNED CONTENT BLOCKS, RESPONSIVE
-══════════════════════════════════════════════ */
+/* About Me — responsive content blocks. */
 
 @media screen and (max-width: 1200px) {
   .about-headline {
@@ -989,9 +977,7 @@
   #main-nav { padding: 0 0.75rem; }
 }
 
-/* Project-details modal: tighter type/spacing on phones so the longer
-   descriptions fit without an internal scrollbar (see style.css for the
-   base, desktop-tuned values). Text-only cut, no layout change. */
+/* Tighter type/spacing on phones so long descriptions fit without scrolling. */
 @media screen and (max-width: 600px) {
   .project-details-body {
     padding: 1rem 1.25rem 1.25rem;
