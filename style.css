@@ -1641,6 +1641,16 @@ article {
   overflow-y: auto;
 }
 
+/* Blur + darken what's behind the modal so the page underneath (e.g. the
+   project card's own short description) never shows through legibly.
+   Compound selector (not just .project-details-overlay) so this reliably
+   wins over the later, more generic .image-overlay background rule. */
+.project-details-overlay.image-overlay {
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
 .project-details-container {
   background: var(--card-bg);
   border-radius: 1.5rem;
@@ -1684,13 +1694,33 @@ article {
   background: var(--cert-img-bg);
 }
 
+/* Multi-screenshot (carousel) projects: tall portrait phone screenshots get
+   a fixed, bounded box instead of sizing by their own aspect ratio — same
+   idea the project card itself already uses, just a bit larger since this
+   is the enlarged view. Keeps the full screenshot visible (letterboxed),
+   just capped so it can't crowd out the description below it. */
+.project-details-image.project-details-image--gallery {
+  aspect-ratio: 3 / 2;
+  min-height: 0;
+}
+
+/* Compound selector (not just .project-details-image--gallery img) so this
+   reliably wins over the base .project-details-image img rule below,
+   regardless of source order. */
+.project-details-image.project-details-image--gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .project-details-image img {
   /* width:auto + max-width (not width:100%) is what lets the browser size
      the image from its own aspect ratio: a normal landscape screenshot
      fills the full width edge to edge with no side gaps, and height just
      follows proportionally — no cropping, no letterboxing. max-height is
      just a safety net against an unusually tall image eating the whole
-     modal; a long description below still gets its own scroll (below). */
+     modal; a long description below still gets its own scroll (below).
+     (Overridden above for --gallery, the multi-screenshot carousel case.) */
   display: block;
   width: auto;
   height: auto;
@@ -2372,6 +2402,10 @@ article {
   opacity: 0;
   transition: opacity 220ms ease;
   backdrop-filter: blur(4px);
+}
+
+.cert-img-overlay-hint span i {
+  margin-right: 0.4rem;
 }
 
 .cert-img-container:hover .cert-img-overlay-hint {

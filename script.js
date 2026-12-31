@@ -338,6 +338,13 @@ function openProjectDetails(card, images, startIndex = 0) {
 
   const imageWrap = document.createElement("div");
   imageWrap.classList.add("project-details-image");
+  // Multi-screenshot projects (currently only IoT Beacon) use tall portrait
+  // phone screenshots. Letting those size by their own aspect ratio (like a
+  // single landscape screenshot does) makes the image balloon to ~70% of
+  // the viewport height on mobile, crowding out the description below. This
+  // modifier caps the image to a fixed, bounded box instead (same idea the
+  // project card itself already uses for these screenshots).
+  if (images.length > 1) imageWrap.classList.add("project-details-image--gallery");
 
   const fullImage = document.createElement("img");
   const setSlide = (index) => {

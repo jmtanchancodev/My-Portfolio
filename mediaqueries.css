@@ -988,3 +988,27 @@
 @media screen and (max-width: 320px) {
   #main-nav { padding: 0 0.75rem; }
 }
+
+/* Project-details modal: tighter type/spacing on phones so the longer
+   descriptions fit without an internal scrollbar (see style.css for the
+   base, desktop-tuned values). Text-only cut, no layout change. */
+@media screen and (max-width: 600px) {
+  .project-details-body {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .project-details-category {
+    margin-bottom: 0.25rem;
+  }
+
+  .project-details-title {
+    font-size: 1.3rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .project-details-desc {
+    font-size: 0.78rem;
+    line-height: 1.35;
+    margin-bottom: 0.65rem;
+  }
+}
