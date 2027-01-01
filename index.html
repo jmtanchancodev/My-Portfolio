@@ -48,9 +48,18 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- display=optional avoids a late font-swap reflow that could cause a flash -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=optional" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=optional" />
+  <!-- display=optional avoids a late font-swap reflow; loaded non-render-blocking (print/onload swap),
+       since every font-family in the CSS already lists a system fallback, so deferring is safe here -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=optional"
+    media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=optional"
+    media="print" onload="this.media='all'" />
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=optional" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=optional" />
+  </noscript>
+  <!-- style.css / mediaqueries.css stay render-blocking on purpose: they're the page's own
+       layout/color CSS, so deferring them would flash unstyled content instead of just unstyled text -->
   <link rel="stylesheet" href="style.css?v=7" />
   <link rel="stylesheet" href="mediaqueries.css?v=7" />
   <!-- Loaded non-render-blocking; noscript fallback below -->
@@ -609,7 +618,7 @@
           <!-- Certificate image — hero section -->
           <div class="cert-card-image-area">
             <div class="cert-img-container" onclick="openCertImage('./assets/COC_ArkTechPH.webp')" title="Click to view full certificate">
-              <img src="./assets/COC_ArkTechPH.webp" width="2173" height="3000" alt="Certificate of Completion - Arktech Philippines" class="cert-img-thumb" />
+              <img src="./assets/COC_ArkTechPH.webp" srcset="./assets/COC_ArkTechPH-500w.webp 500w, ./assets/COC_ArkTechPH-800w.webp 800w, ./assets/COC_ArkTechPH-1200w.webp 1200w, ./assets/COC_ArkTechPH.webp 2173w" sizes="(max-width: 600px) 400px, 600px" width="2173" height="3000" alt="Certificate of Completion - Arktech Philippines" class="cert-img-thumb" />
               <div class="cert-img-overlay-hint"><span><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> View Certificate</span></div>
             </div>
           </div>
